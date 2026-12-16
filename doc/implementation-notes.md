@@ -2,14 +2,16 @@
 
 ## Architecture
 
-Two screens share:
+Two screens — Electric (`src/electric/`) and Magnetic (`src/magnetic/`) — share:
 
 - BC helpers in `src/common/model/interfaceFields.ts` (refraction, bound sources,
   and the pillbox / loop tallies)
 - Model skeleton in `src/common/model/DualMediaInterfaceModel.ts`
-  (`ElectricModel` / `MagneticModel` keep public `e*` / `h*` aliases)
+  (`src/electric/model/ElectricModel.ts` and `src/magnetic/model/MagneticModel.ts`
+  supply the refraction law and keep public `e*` / `h*` aliases)
 - Play-area layout in `src/common/view/InterfaceScreenView.ts`
-  (thin screen views map model → config)
+  (thin `src/electric/view/ElectricScreenView.ts` and
+  `src/magnetic/view/MagneticScreenView.ts` map model → config)
 - Screen wiring via `fieldBoundaryScreenSuperArgs` in
   `src/common/createFieldBoundaryScreen.ts`
 - Shared a11y: `FieldBoundaryKeyboardHelpContent`,
@@ -26,15 +28,19 @@ State flow (Electric):
 
 1. User sets `e1AngleProperty` / `e1MagnitudeProperty` (drag tip or magnitude slider)
    and optional `surfaceChargeProperty` (σ_f).
-2. `Multilink` writes `e1`, `e2`, `d1`, `d2`, `p1`, `p2`, `boundCharge`
-   `Property`s via `refractElectric`.
+2. `DualMediaInterfaceModel` derives `primary1Property` (`e1Property`) from angle and
+   magnitude, derives a single `refractionProperty` via `refractElectric`, and exposes
+   read-only `DerivedProperty` projections (`e2Property`, `d1Property`, `d2Property`),
+   while `ElectricModel` projects `p1Property`, `p2Property`, and `boundChargeProperty`
+   from that same refraction result.
 3. View nodes multilink those Properties onto `ArrowNode`s, dashed components, a
    `CanvasNode` field-line lattice, `FreeSourceOverlayNode` charge glyphs, and
    `BoundSourceNode` polarization arrows + hollow σ_b glyphs.
    `EquationStripNode` / `ComponentOverlayNode` switch highlighting when σ_f ≠ 0.
 
-Magnetic mirrors the same pattern with `refractMagnetic`, `surfaceCurrentProperty`
-(K_f), and the dual bound-source layer (M, K_b).
+Magnetic (`src/magnetic/`) mirrors the same `DerivedProperty` chain with `refractMagnetic`,
+`surfaceCurrentProperty` (K_f), and the dual bound-source projections (`m1Property`,
+`m2Property`, `boundCurrentProperty`).
 
 ## Transform — must stay isotropic
 
@@ -111,6 +117,9 @@ and removed at runtime would need cleanup; this sim has none.
   tanθ identity, σ_f / K_f jumps, bound charge and bound current identities, and
   the pillbox / loop integral laws.
 - `tests/common/view/transform.test.ts` — model-view isotropy.
-- `tests/memory-leak.test.ts` — `ElectricModel` / `MagneticModel` are collected
-  after `dispose()`; the field `Multilink` is registered on the parameter
-  Properties, so failing to dispose it keeps the whole model alive.
+- `tests/common/view/angleArcs.test.ts` and `tests/common/view/vectorLanes.test.ts` —
+  angle-arc geometry and collinear vector lane offsets.
+- `tests/memory-leak.test.ts` — `FluxBoxModel`, `SharedModel`, `ElectricModel`,
+  and `MagneticModel` are collected after `dispose()`; the derived field
+  `DerivedProperty`s register on the parameter Properties, so failing to dispose
+  them (subclass projections before `super.dispose()`) keeps the model alive.
