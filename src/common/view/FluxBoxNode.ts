@@ -13,8 +13,10 @@
  *
  * in front of the student, instead of being asserted by the equation strip.
  */
+
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Circle, Node, Rectangle, RichDragListener, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
@@ -64,6 +66,7 @@ export class FluxBoxNode extends Node {
       cursor: "ns-resize",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, FLUX_BOX_NODE_SETTINGS.HEIGHT_HANDLE_RADIUS + 5),
       accessibleName: strings.heightAccessibleName,
     });
 

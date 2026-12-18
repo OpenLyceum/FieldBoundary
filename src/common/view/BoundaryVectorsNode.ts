@@ -9,8 +9,10 @@
  * `vectorLanes.ts`. Without both, the two arrows are one indistinguishable
  * stack on a single ray.
  */
+
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Color } from "scenerystack/scenery";
 import { Circle, Node, RichDragListener, Text } from "scenerystack/scenery";
@@ -111,6 +113,7 @@ export class BoundaryVectorsNode extends Node {
       lineWidth: 1,
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, KNOB_RADIUS + 5),
       accessibleName: options.dragAccessibleName,
     });
 
