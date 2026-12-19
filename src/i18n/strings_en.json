@@ -4,9 +4,6 @@
     "electric": "Electric",
     "magnetic": "Magnetic"
   },
-  "preferences": {
-    "title": "Simulation"
-  },
   "ui": {
     "medium1": "Medium 1",
     "medium2": "Medium 2",
@@ -207,5 +204,8 @@
       "accessibleName": "Protractor",
       "helpText": "Move it with the arrow keys; rotate it with Q and E."
     }
+  },
+  "preferences": {
+    "title": "Simulation"
   }
 }
