@@ -4,9 +4,6 @@
     "electric": "Électrique",
     "magnetic": "Magnétique"
   },
-  "preferences": {
-    "title": "Simulation"
-  },
   "ui": {
     "medium1": "Milieu 1",
     "medium2": "Milieu 2",
@@ -207,5 +204,8 @@
       "accessibleName": "Rapporteur",
       "helpText": "Déplacez-le avec les flèches ; faites-le pivoter avec Q et E."
     }
+  },
+  "preferences": {
+    "title": "Simulation"
   }
 }
