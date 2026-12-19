@@ -4,9 +4,6 @@
     "electric": "Eléctrico",
     "magnetic": "Magnético"
   },
-  "preferences": {
-    "title": "Simulación"
-  },
   "ui": {
     "medium1": "Medio 1",
     "medium2": "Medio 2",
@@ -207,5 +204,8 @@
       "accessibleName": "Transportador",
       "helpText": "Muévelo con las flechas; gíralo con Q y E."
     }
+  },
+  "preferences": {
+    "title": "Simulación"
   }
 }
