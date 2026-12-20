@@ -8,6 +8,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { fieldBoundaryScreenSuperArgs } from "../common/createFieldBoundaryScreen.js";
 import { createMagneticIcon } from "../common/FieldBoundaryScreenIcons.js";
+import { FieldBoundaryKeyboardHelpContent } from "../common/view/FieldBoundaryKeyboardHelpContent.js";
 import { MagneticModel } from "./model/MagneticModel.js";
 import { MagneticScreenView } from "./view/MagneticScreenView.js";
 
@@ -20,6 +21,7 @@ export class MagneticScreen extends Screen<MagneticModel, MagneticScreenView> {
         modelConstructor: MagneticModel,
         viewConstructor: MagneticScreenView,
         createIcon: createMagneticIcon,
+        createKeyboardHelpNode: () => new FieldBoundaryKeyboardHelpContent(),
       }),
     );
   }

@@ -8,6 +8,7 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { fieldBoundaryScreenSuperArgs } from "../common/createFieldBoundaryScreen.js";
 import { createElectricIcon } from "../common/FieldBoundaryScreenIcons.js";
+import { FieldBoundaryKeyboardHelpContent } from "../common/view/FieldBoundaryKeyboardHelpContent.js";
 import { ElectricModel } from "./model/ElectricModel.js";
 import { ElectricScreenView } from "./view/ElectricScreenView.js";
 
@@ -20,6 +21,7 @@ export class ElectricScreen extends Screen<ElectricModel, ElectricScreenView> {
         modelConstructor: ElectricModel,
         viewConstructor: ElectricScreenView,
         createIcon: createElectricIcon,
+        createKeyboardHelpNode: () => new FieldBoundaryKeyboardHelpContent(),
       }),
     );
   }
