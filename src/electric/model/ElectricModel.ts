@@ -45,7 +45,7 @@ export class ElectricModel extends DualMediaInterfaceModel<ElectricRefraction> {
     (refracted) => refracted.p2,
   );
 
-  /** Bound surface charge σ_b = P₁ₙ − P₂ₙ on the interface. */
+  /** Bound surface charge σ_b = P₂ₙ − P₁ₙ on the interface. */
   public readonly boundChargeProperty: TReadOnlyProperty<number> = new DerivedProperty(
     [this.refractionProperty],
     (refracted) => refracted.sigmaB,

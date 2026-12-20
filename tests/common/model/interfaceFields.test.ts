@@ -121,19 +121,21 @@ describe("interfaceFields", () => {
     expect(polarization(e, 4).y).toBeCloseTo(6);
   });
 
-  it("bound σ_b explains the Eₙ jump: E₁ₙ − E₂ₙ = σ_f − σ_b", () => {
+  it("bound σ_b explains the Eₙ jump: E₁ₙ − E₂ₙ = σ_f + σ_b", () => {
     const e1 = new Vector2(1.2, 2.4);
     const sigmaF = 0.75;
     const { e2, p1, p2, sigmaB } = refractElectric(e1, 1, 4, sigmaF);
     expect(sigmaB).toBeCloseTo(boundSurfaceCharge(p1, p2));
-    expect(e1.y - e2.y).toBeCloseTo(sigmaF - sigmaB);
+    expect(sigmaB).toBeGreaterThan(0);
+    expect(e1.y - e2.y).toBeCloseTo(sigmaF + sigmaB);
   });
 
-  it("with σ_f = 0, Eₙ jump equals −σ_b and Dₙ stays continuous", () => {
+  it("with σ_f = 0, Eₙ jump equals σ_b and Dₙ stays continuous", () => {
     const e1 = fieldFromPolar(2, Math.PI / 5);
     const { e2, d1, d2, sigmaB } = refractElectric(e1, 1, 4, 0);
     expect(d1.y).toBeCloseTo(d2.y);
-    expect(e1.y - e2.y).toBeCloseTo(-sigmaB);
+    expect(sigmaB).toBeGreaterThan(0);
+    expect(e1.y - e2.y).toBeCloseTo(sigmaB);
   });
 
   it("equal dielectrics have zero bound charge when σ_f = 0", () => {

@@ -68,12 +68,12 @@ export function polarization(e: Vector2, eps: number): Vector2 {
 
 /**
  * Bound surface charge on the interface with n̂ from medium 2 → 1:
- *   σ_b = P₁ₙ − P₂ₙ
- * Related identity: E₁ₙ − E₂ₙ = σ_f − σ_b  (and D₁ₙ − D₂ₙ = σ_f).
+ *   σ_b = (P₂ − P₁) · n̂ = P₂ₙ − P₁ₙ
+ * Related identity: E₁ₙ − E₂ₙ = σ_f + σ_b  (and D₁ₙ − D₂ₙ = σ_f).
  * @internal Exported for unit tests; not part of the application API.
  */
 export function boundSurfaceCharge(p1: Vector2, p2: Vector2): number {
-  return p1.y - p2.y;
+  return p2.y - p1.y;
 }
 
 /**
@@ -119,7 +119,7 @@ export function magnetization(h: Vector2, mu: number): Vector2 {
  * medium 2 → 1:
  *   K_b = (M₂ − M₁) × n̂ · ẑ = M₂ₜ − M₁ₜ
  *
- * Dual of σ_b = P₁ₙ − P₂ₙ. Related identity: B₂ₜ − B₁ₜ = K_f + K_b, i.e. the
+ * Dual of σ_b = P₂ₙ − P₁ₙ. Related identity: B₂ₜ − B₁ₜ = K_f + K_b, i.e. the
  * tangential B jump is the total (free + bound) surface current, exactly as the
  * normal E jump is the total (free + bound) surface charge.
  * @internal Exported for unit tests; not part of the application API.

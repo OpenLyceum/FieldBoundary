@@ -1,4 +1,6 @@
-# Implementation notes — Field Boundary
+# Field Boundary — Implementation Notes
+
+The [model](model.md) derives the jump conditions and explains the sign convention for bound charge.
 
 ## Architecture
 
@@ -42,7 +44,15 @@ Magnetic (`src/magnetic/`) mirrors the same `DerivedProperty` chain with `refrac
 `surfaceCurrentProperty` (K_f), and the dual bound-source projections (`m1Property`,
 `m2Property`, `boundCurrentProperty`).
 
-## Transform — must stay isotropic
+## Key design decisions
+
+Keep a single refraction result per parameter change. The bound-source layer,
+component highlights and integral tally must all use the same fields. In particular,
+`boundSurfaceCharge` returns P₂ₙ − P₁ₙ, the physical bound sheet charge added to
+σ_f in E₁ₙ − E₂ₙ = σ_f + σ_b (dual of B₂ₜ − B₁ₜ = K_f + K_b). Changing just the
+marker sign would make the readouts disagree.
+
+### Keep the transform isotropic
 
 `ModelViewTransform2.createRectangleInvertedYMapping` fits a model rectangle to
 the play-area rectangle using **independent** x and y scales. `MODEL_HALF_HEIGHT`
@@ -50,10 +60,12 @@ is therefore *derived* from `PLAY_AREA_WIDTH / PLAY_AREA_HEIGHT` rather than
 hard-coded, and `InterfaceScreenView` builds `playBounds` from the same
 constants, so px/unit is identical in both axes.
 
-This is not cosmetic: an anisotropic mapping draws every angle as
-θ_drawn = arctan(s · tan θ_model), so the arrows disagree with the θ readout and
-with the (isotropic) protractor — in a sim whose thesis is *measure what happens
-to the angle at a boundary*. `tests/common/view/transform.test.ts` guards it.
+Unequal scales would make the measured angle disagree with the readout and protractor.
+`BoundaryVectorsNode` places a lower vector's tail at its negative and its tip at the
+origin before applying the lane offset. When E₂ₙ becomes negative this puts the tail
+above the boundary. `FieldLinesNode` clips unoriented segments to each half-plane
+independently. At nearly zero normal component it draws a short horizontal segment,
+even for a zero vector.
 
 ## Interaction
 
@@ -63,8 +75,7 @@ to the angle at a boundary*. `tests/common/view/transform.test.ts` guards it.
   μᵣ ≈ 1. Moving the slider marks the medium **Custom** (guarded so preset applies
   do not flip the combo).
 - The εᵣ / μᵣ sliders are **logarithmic** (`MappedProperty` over log₁₀ with decade
-  ticks): real materials span four decades while the interesting behavior is at
-  ratios of order 1–10.
+  ticks): this gives equal travel to equal ratios.
 - Free-source sliders (`FreeSourceControlPanel`) default to 0 so the source-free
   BC is the first impression; nonzero values draw interface glyphs and rewrite the
   equation strip jump term.
@@ -73,11 +84,11 @@ to the angle at a boundary*. `tests/common/view/transform.test.ts` guards it.
 
 ## Secondary-arrow scaling
 
-D/B companion arrows and P/M arrows are shrunk to stay on screen at large
-εᵣ / μᵣ. One implementation (`displayScale.ts`) serves all three layers, and the
-factor is rendered as a `×0.46`-style badge next to the label — comparing arrow
-lengths is the most natural thing a student does with two arrows, so a silent
-rescale rewards a false inference.
+The vector and component layers both use `displayScale.ts`. Compare the longer of
+the two companion vectors to 1.15 times the longer primary and shrink both companions
+by the same factor if needed. Bound vectors use a separate factor with 0.95 headroom.
+The factor never exceeds one. Badges are suppressed above 0.995. This preserves angles
+and within-pair comparisons, but a large primary can still extend beyond the play area.
 
 ## Gaussian pillbox / Amperian loop
 
@@ -85,8 +96,8 @@ rescale rewards a false inference.
 `createFluxTallyProperty` derives the per-face tally from the pure functions
 `pillboxFlux` / `amperianCirculation`; `FluxBoxNode` draws the box with each
 contribution on its edge, and `FluxTallyPanel` shows the full ledger. Collapsing
-the box is the point — the side terms shrink to zero and the total meets the
-enclosed free source.
+the box is the point — the individual side terms shrink with height while their sum
+stays zero. The total already equals the enclosed source at full height.
 
 ## Accessibility
 
@@ -104,13 +115,6 @@ enclosed free source.
 - The protractor is focusable: arrows/WASD move it (its `RichDragListener`) and Q / E
   rotate it (`FieldBoundaryHotkeyData.ROTATE_PROTRACTOR`, also shown in keyboard help).
 
-## Object lifetime
-
-The models dispose properly (see Testing). The views do not: each screen's view and every node,
-`DerivedProperty` and `Multilink` in it are built once and live as long as the sim, linking only to
-objects that are torn down with them (never), so the view classes have no `dispose()`. Nodes created
-and removed at runtime would need cleanup; this sim has none.
-
 ## Testing
 
 - `tests/common/model/interfaceFields.test.ts` — continuity, scaling, the
@@ -119,7 +123,6 @@ and removed at runtime would need cleanup; this sim has none.
 - `tests/common/view/transform.test.ts` — model-view isotropy.
 - `tests/common/view/angleArcs.test.ts` and `tests/common/view/vectorLanes.test.ts` —
   angle-arc geometry and collinear vector lane offsets.
-- `tests/memory-leak.test.ts` — `FluxBoxModel`, `SharedModel`, `ElectricModel`,
-  and `MagneticModel` are collected after `dispose()`; the derived field
-  `DerivedProperty`s register on the parameter Properties, so failing to dispose
-  them (subclass projections before `super.dispose()`) keeps the model alive.
+- Check a reversal at the initial Electric settings by increasing σ_f to 2.
+  The normal field in medium 2 should change sign. Compare the spoken reversal,
+  label placement, and pillbox sum while reducing the half-height.

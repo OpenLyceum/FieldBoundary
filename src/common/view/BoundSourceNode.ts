@@ -5,7 +5,7 @@
  * showing *that* it does. One implementation covers both screens, because the
  * two cases are exact duals:
  *
- *   Electric   P = (εᵣ − 1) E      σ_b = P₁ₙ − P₂ₙ      E₁ₙ − E₂ₙ = σ_f − σ_b
+ *   Electric   P = (εᵣ − 1) E      σ_b = P₂ₙ − P₁ₙ      E₁ₙ − E₂ₙ = σ_f + σ_b
  *   Magnetic   M = (μᵣ − 1) H      K_b = M₂ₜ − M₁ₜ      B₂ₜ − B₁ₜ = K_f + K_b
  *
  * Bound glyphs use hollow dashed discs (vs solid free-source discs) and sit
