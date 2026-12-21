@@ -12,12 +12,17 @@ import { InterfaceScreenView } from "../../common/view/InterfaceScreenView.js";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
 import { ELECTRIC_PARAMETER_RANGE, SURFACE_CHARGE_RANGE } from "../../FieldBoundaryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { FieldBoundaryPreferencesModel } from "../../preferences/FieldBoundaryPreferencesModel.js";
 import type { ElectricModel } from "../model/ElectricModel.js";
 
 export type ElectricScreenViewOptions = ScreenViewOptions;
 
 export class ElectricScreenView extends InterfaceScreenView {
-  public constructor(model: ElectricModel, providedOptions?: ElectricScreenViewOptions) {
+  public constructor(
+    model: ElectricModel,
+    preferences: FieldBoundaryPreferencesModel,
+    providedOptions?: ElectricScreenViewOptions,
+  ) {
     const ui = StringManager.getInstance().getUiStrings();
     const a11y = StringManager.getInstance().getElectricA11yStrings();
 
@@ -32,6 +37,7 @@ export class ElectricScreenView extends InterfaceScreenView {
       {
         mode: "electric",
         shared: model.shared,
+        preferences,
         a11y: {
           screenSummary: a11y.screenSummary,
           currentDetailsProperty: createElectricDetailsProperty(

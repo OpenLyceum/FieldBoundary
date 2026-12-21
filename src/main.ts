@@ -31,17 +31,17 @@ import { FieldBoundaryPreferencesNode } from "./preferences/FieldBoundaryPrefere
 onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
 
-  // Simulation-specific preferences (wire query-parameter defaults when any are added).
+  // Simulation-specific preferences; initial values come from fieldBoundaryQueryParameters.
   const simPreferences = new FieldBoundaryPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new ElectricScreen({
+    new ElectricScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().electricStringProperty,
       tandem: Tandem.ROOT.createTandem("electricScreen"),
       backgroundColorProperty: FieldBoundaryColors.backgroundColorProperty,
     }),
-    new MagneticScreen({
+    new MagneticScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: stringManager.getScreenNames().magneticStringProperty,
       tandem: Tandem.ROOT.createTandem("magneticScreen"),

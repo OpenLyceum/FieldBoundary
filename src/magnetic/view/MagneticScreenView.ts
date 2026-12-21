@@ -12,12 +12,17 @@ import { InterfaceScreenView } from "../../common/view/InterfaceScreenView.js";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
 import { MAGNETIC_PARAMETER_RANGE, SURFACE_CURRENT_RANGE } from "../../FieldBoundaryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { FieldBoundaryPreferencesModel } from "../../preferences/FieldBoundaryPreferencesModel.js";
 import type { MagneticModel } from "../model/MagneticModel.js";
 
 export type MagneticScreenViewOptions = ScreenViewOptions;
 
 export class MagneticScreenView extends InterfaceScreenView {
-  public constructor(model: MagneticModel, providedOptions?: MagneticScreenViewOptions) {
+  public constructor(
+    model: MagneticModel,
+    preferences: FieldBoundaryPreferencesModel,
+    providedOptions?: MagneticScreenViewOptions,
+  ) {
     const ui = StringManager.getInstance().getUiStrings();
     const a11y = StringManager.getInstance().getMagneticA11yStrings();
 
@@ -32,6 +37,7 @@ export class MagneticScreenView extends InterfaceScreenView {
       {
         mode: "magnetic",
         shared: model.shared,
+        preferences,
         a11y: {
           screenSummary: a11y.screenSummary,
           currentDetailsProperty: createMagneticDetailsProperty(

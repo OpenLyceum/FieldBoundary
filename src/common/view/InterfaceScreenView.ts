@@ -23,6 +23,7 @@ import {
   SCREEN_VIEW_MARGIN,
 } from "../../FieldBoundaryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { FieldBoundaryPreferencesModel } from "../../preferences/FieldBoundaryPreferencesModel.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../FieldBoundaryButtonOptions.js";
 import type { MaterialPreset, MaterialPresetId } from "../model/MaterialPresets.js";
 import type { SharedModel } from "../model/SharedModel.js";
@@ -65,6 +66,8 @@ const PANEL_SPACING: number = INTERFACE_SCREEN_VIEW_SETTINGS.PANEL_SPACING;
 export type InterfaceScreenViewConfig = {
   mode: ComponentOverlayMode;
   shared: SharedModel;
+  /** Sim preferences that hide the equation strip and the limiting-case callouts. */
+  preferences: FieldBoundaryPreferencesModel;
   a11y: FieldBoundaryA11ySummaryStrings & {
     controls: {
       dragPrimaryStringProperty: TReadOnlyProperty<string>;
@@ -370,7 +373,10 @@ export class InterfaceScreenView extends ScreenView {
       config.param2Property,
       config.limitingCase,
     );
-    playLayer.addChild(limitingCallout);
+    // The callout drives its own visibility, so the preference hides a parent instead.
+    playLayer.addChild(
+      new Node({ children: [limitingCallout], visibleProperty: config.preferences.showLimitingCaseCalloutsProperty }),
+    );
 
     const equationStrip = new EquationStripNode(
       config.mode,
@@ -380,6 +386,7 @@ export class InterfaceScreenView extends ScreenView {
     );
     equationStrip.centerX = playBounds.centerX;
     equationStrip.top = SCREEN_VIEW_MARGIN;
+    equationStrip.setVisibleProperty(config.preferences.showEquationsProperty);
     this.addChild(equationStrip);
 
     const fluxTallyPanel = new FluxTallyPanel(tallyProperty, config.shared.fluxBox.showProperty, config.fluxTally);

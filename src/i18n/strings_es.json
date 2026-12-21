@@ -206,6 +206,8 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "showEquations": "Mostrar las ecuaciones de las condiciones de frontera",
+    "showLimitingCaseCallouts": "Nombrar los casos límite cuando los materiales los alcanzan"
   }
 }

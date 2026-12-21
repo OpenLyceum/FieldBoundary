@@ -99,6 +99,24 @@ contribution on its edge, and `FluxTallyPanel` shows the full ledger. Collapsing
 the box is the point — the individual side terms shrink with height while their sum
 stays zero. The total already equals the enclosed source at full height.
 
+## Preferences and query parameters
+
+Both are live preferences (Preferences → Simulation checkboxes), initialized from
+`src/preferences/fieldBoundaryQueryParameters.ts`:
+
+| Query parameter | Type | Default | Effect |
+|---|---|---|---|
+| `showEquations` | boolean | `true` | Shows the boundary-condition equation strip on both screens. Off: students infer which components are continuous from the arrows and overlays. |
+| `showLimitingCaseCallouts` | boolean | `true` | Shows the timed caption that names a regime (ε₂ ≫ ε₁, ε₁ ≫ ε₂, matched) when the material sliders enter it. |
+
+`main.ts` builds one `FieldBoundaryPreferencesModel` and passes it positionally to
+`ElectricScreen` / `MagneticScreen`; `fieldBoundaryScreenSuperArgs` hands it to each view,
+which puts it on `InterfaceScreenViewConfig.preferences`. The equation strip binds its
+`visibleProperty` to `showEquationsProperty`. `LimitingCaseCalloutNode` sets its own
+`visible` on a timer, so it sits inside a parent `Node` bound to
+`showLimitingCaseCalloutsProperty`; the callout keeps tracking the regime while hidden.
+Hiding the strip also removes its `accessibleParagraph` from the PDOM.
+
 ## Accessibility
 
 - `currentDetails.ts` builds the screen-summary "current details" region as a
@@ -121,6 +139,7 @@ stays zero. The total already equals the enclosed source at full height.
   tanθ identity, σ_f / K_f jumps, bound charge and bound current identities, and
   the pillbox / loop integral laws.
 - `tests/common/view/transform.test.ts` — model-view isotropy.
+- `tests/preferences.test.ts` — the preferences start from the query parameters and reset to them.
 - `tests/common/view/angleArcs.test.ts` and `tests/common/view/vectorLanes.test.ts` —
   angle-arc geometry and collinear vector lane offsets.
 - Check a reversal at the initial Electric settings by increasing σ_f to 2.

@@ -538,6 +538,12 @@ export const FIELD_BOUNDARY_PREFERENCES_NODE_SETTINGS = {
   HEADER_FONT_SIZE: 18,
   /** Constructor spacing (px). */
   CONSTRUCTOR_SPACING: 12,
+  /** Checkbox label font size (px). */
+  CHECKBOX_FONT_SIZE: 14,
+  /** Gap between a checkbox and its label (px). */
+  CHECKBOX_SPACING: 8,
+  /** Longest checkbox label before it scales down (px). */
+  CHECKBOX_LABEL_MAX_WIDTH: 500,
 } as const;
 
 /** Settings for common/model/DualMediaInterfaceModel.ts; units are documented per value. */

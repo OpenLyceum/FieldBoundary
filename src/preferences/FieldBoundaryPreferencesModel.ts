@@ -5,23 +5,36 @@
  * Simulation. Each preference Property takes its initial value from the
  * corresponding query parameter in fieldBoundaryQueryParameters.
  *
- * Currently empty — add Properties here when the sim gains real preferences.
- * The constructor keeps an optional tandem so main.ts can pass one without
- * changing call sites when preferences are added later.
+ * Both preferences hide a teaching aid on both screens: the boundary-condition
+ * equation strip and the limiting-case callouts.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import type { Tandem } from "scenerystack/tandem";
 import FieldBoundaryNamespace from "../FieldBoundaryNamespace.js";
-import "./fieldBoundaryQueryParameters.js";
+import fieldBoundaryQueryParameters from "./fieldBoundaryQueryParameters.js";
 
 export class FieldBoundaryPreferencesModel {
-  // biome-ignore lint/complexity/noUselessConstructor: tandem reserved for future preference Properties
-  public constructor(_tandem?: Tandem) {
-    // No sim-specific preferences yet.
+  /** Whether the boundary-condition equation strip is shown. */
+  public readonly showEquationsProperty: BooleanProperty;
+
+  /** Whether entering a limiting regime shows a caption naming it. */
+  public readonly showLimitingCaseCalloutsProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.showEquationsProperty = new BooleanProperty(
+      fieldBoundaryQueryParameters.showEquations,
+      tandem ? { tandem: tandem.createTandem("showEquationsProperty") } : undefined,
+    );
+    this.showLimitingCaseCalloutsProperty = new BooleanProperty(
+      fieldBoundaryQueryParameters.showLimitingCaseCallouts,
+      tandem ? { tandem: tandem.createTandem("showLimitingCaseCalloutsProperty") } : undefined,
+    );
   }
 
   public reset(): void {
-    // No-op until preferences are added.
+    this.showEquationsProperty.reset();
+    this.showLimitingCaseCalloutsProperty.reset();
   }
 }
 

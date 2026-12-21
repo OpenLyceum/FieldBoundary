@@ -30,7 +30,7 @@ Physics notes: `doc/model.md`. Architecture: `doc/implementation-notes.md`.
 | Shared helpers | `displayScale.ts` (secondary-arrow scaling + badge), `interfaceMarkers.ts` (charge / current glyphs), `currentDetails.ts` (live a11y description) |
 | Colors / strings | `FieldBoundaryColors.ts`, `src/i18n/StringManager.ts` |
 | Constants (SI + layout px) | `src/FieldBoundaryConstants.ts` |
-| Preferences | Framework-only (`PreferencesModel` in `main.ts`; no sim-specific prefs yet) |
+| Preferences | `src/preferences/`: `showEquations`, `showLimitingCaseCallouts` (query parameter → `FieldBoundaryPreferencesModel` → Preferences → Simulation checkbox → `InterfaceScreenViewConfig.preferences`) |
 
 ### Screens
 
@@ -79,6 +79,7 @@ keep it dynamic, or a non-visual student hears nothing about the fields themselv
 | Path | Covers |
 |---|---|
 | `tests/common/model/interfaceFields.test.ts` | unit tests |
+| `tests/preferences.test.ts` | preferences start from the query parameters and reset |
 | `tests/common/view/angleArcs.test.ts` | unit tests |
 | `tests/common/view/transform.test.ts` | unit tests |
 | `tests/common/view/vectorLanes.test.ts` | unit tests |

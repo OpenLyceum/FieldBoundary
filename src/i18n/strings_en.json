@@ -206,6 +206,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "showEquations": "Show the boundary-condition equations",
+    "showLimitingCaseCallouts": "Name limiting cases when the materials reach them"
   }
 }

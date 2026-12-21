@@ -206,6 +206,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "showEquations": "Afficher les équations des conditions aux limites",
+    "showLimitingCaseCallouts": "Nommer les cas limites lorsque les matériaux les atteignent"
   }
 }
