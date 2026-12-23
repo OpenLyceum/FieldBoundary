@@ -82,13 +82,21 @@ even for a zero vector.
 - The protractor has drag bounds and is restored by `InterfaceScreenView.reset()`
   (position and rotation are view-only state).
 
-## Secondary-arrow scaling
+## Arrow scaling
 
-The vector and component layers both use `displayScale.ts`. Compare the longer of
-the two companion vectors to 1.15 times the longer primary and shrink both companions
-by the same factor if needed. Bound vectors use a separate factor with 0.95 headroom.
-The factor never exceeds one. Badges are suppressed above 0.995. This preserves angles
-and within-pair comparisons, but a large primary can still extend beyond the play area.
+The vector, component and bound-source layers all use `displayScale.ts`. No factor
+ever exceeds one.
+
+- `fitScale` gives E₁ and E₂ (or H₁ and H₂) one shared factor that fits both in the
+  play area, with room for labels (`VECTOR_FIT_HALF_WIDTH` / `VECTOR_FIT_HALF_HEIGHT`).
+- `secondaryScale` gives D / B a shared factor that fits the play area and keeps the
+  longer one within 1.15 times the longer primary *as drawn*. P / M use 0.95.
+
+Each factor is shown as a badge, suppressed above 0.995. This preserves angles and
+within-pair comparisons. When medium 1 has a far higher ε or μ, the medium-1 primary
+shrinks to a dot under its knob. A pointer drag divides out the scale, and arrow keys
+step from the true tip, so the angle control behaves the same at any scale. The layers
+are also clipped to the play area as a safeguard.
 
 ## Gaussian pillbox / Amperian loop
 
@@ -107,7 +115,7 @@ Both are live preferences (Preferences → Simulation checkboxes), initialized f
 | Query parameter | Type | Default | Effect |
 |---|---|---|---|
 | `showEquations` | boolean | `true` | Shows the boundary-condition equation strip on both screens. Off: students infer which components are continuous from the arrows and overlays. |
-| `showLimitingCaseCallouts` | boolean | `true` | Shows the timed caption that names a regime (ε₂ ≫ ε₁, ε₁ ≫ ε₂, matched) when the material sliders enter it. |
+| `showLimitingCaseCallouts` | boolean | `true` | Shows the timed caption that names a regime (ε₂ ≫ ε₁, ε₁ ≫ ε₂, matched) when the materials enter it and the fields match the caption. |
 
 `main.ts` builds one `FieldBoundaryPreferencesModel` and passes it positionally to
 `ElectricScreen` / `MagneticScreen`; `fieldBoundaryScreenSuperArgs` hands it to each view,
@@ -126,7 +134,9 @@ Hiding the strip also removes its `accessibleParagraph` from the PDOM.
 - The equation strip, angle readout, and flux tally panel carry
   `accessibleParagraph`; sliders carry `accessibleHelpText` and
   `pdomCreateAriaValueText` so a value is announced with its quantity and unit.
-- A component in medium 2 reversing direction fires an `addAccessibleResponse`.
+- `addAccessibleResponse` fires when a component in medium 2 starts or stops opposing
+  medium 1, when the field tip is released (both angles), when the pillbox / loop or its
+  height handle is released (the tally), and when a limiting-case caption appears.
 - Traversal order is set on `pdomPlayAreaNode` (field tip, protractor, flux box) and
   `pdomControlAreaNode` (panels, Reset All), so the Play Area and Control Area headings
   each hold their own content.
@@ -138,6 +148,10 @@ Hiding the strip also removes its `accessibleParagraph` from the PDOM.
 - `tests/common/model/interfaceFields.test.ts` — continuity, scaling, the
   tanθ identity, σ_f / K_f jumps, bound charge and bound current identities, and
   the pillbox / loop integral laws.
+- `tests/common/model/DualMediaInterfaceModel.test.ts` — reset, presets, angle limits.
+- `tests/common/view/displayScale.test.ts`, `limitingCase.test.ts` and `descriptions.test.ts` —
+  arrow fit, caption conditions, and spoken text.
+- `tests/browser/interface-screens.spec.ts` — announcements and captions in Chromium.
 - `tests/common/view/transform.test.ts` — model-view isotropy.
 - `tests/preferences.test.ts` — the preferences start from the query parameters and reset to them.
 - `tests/common/view/angleArcs.test.ts` and `tests/common/view/vectorLanes.test.ts` —

@@ -27,7 +27,7 @@ Physics notes: `doc/model.md`. Architecture: `doc/implementation-notes.md`.
 | Magnetic model / view | `src/magnetic/model/MagneticModel.ts`, `src/magnetic/view/MagneticScreenView.ts` |
 | Pillbox / loop tool | `src/common/model/FluxBoxModel.ts`, `src/common/view/FluxBoxNode.ts`, `FluxTallyPanel.ts`, `fluxTally.ts` |
 | Play-area nodes | `src/common/view/` (`InterfaceBackgroundNode`, `BoundaryVectorsNode`, `ComponentOverlayNode`, `FieldLinesNode`, `FreeSourceOverlayNode`, `BoundSourceNode`, `LimitingCaseCalloutNode`, `FreeSourceControlPanel`, …) |
-| Shared helpers | `displayScale.ts` (secondary-arrow scaling + badge), `interfaceMarkers.ts` (charge / current glyphs), `currentDetails.ts` (live a11y description) |
+| Shared helpers | `displayScale.ts` (arrow scaling + badge), `formatRatio.ts` (significant figures for small ratios), `interfaceMarkers.ts` (charge / current glyphs), `currentDetails.ts` (live a11y description) |
 | Colors / strings | `FieldBoundaryColors.ts`, `src/i18n/StringManager.ts` |
 | Constants (SI + layout px) | `src/FieldBoundaryConstants.ts` |
 | Preferences | `src/preferences/`: `showEquations`, `showLimitingCaseCallouts` (query parameter → `FieldBoundaryPreferencesModel` → Preferences → Simulation checkbox → `InterfaceScreenViewConfig.preferences`) |
@@ -49,10 +49,10 @@ Physics notes: `doc/model.md`. Architecture: `doc/implementation-notes.md`.
 - Medium-2 fields are continuous with medium 1 (point toward \(+\hat{n}\)); drawn in the lower half-plane by anchoring the arrow tip at the interface and the tail at \((-E_t,-E_n)\). For equal media the two arrows are parallel. `medium2DisplayVector` is used only by component-axis overlays.
 - Free surface charge \(\sigma_f\) (Electric) and free surface current \(K_f\) (Magnetic, along \(+\hat{z}\)) are adjustable on the interface and default to 0. With \(\sigma_f\ne 0\): \(D_{1n}-D_{2n}=\sigma_f\) (Dₙ discontinuous). With \(K_f\ne 0\): \(H_{2t}-H_{1t}=K_f\) (Hₜ discontinuous). The equation strip and component-overlay highlighting switch to reflect the sourced BC.
 - Bound sources (toggle on each screen, default off) via `BoundSourceNode`, hollow dashed glyphs offset from the free markers:
-  - Electric: \(\vec{P}=(\varepsilon_r-1)\vec{E}\), \(\sigma_b=P_{1n}-P_{2n}\); explains \(E_{1n}-E_{2n}=\sigma_f-\sigma_b\).
+  - Electric: \(\vec{P}=(\varepsilon_r-1)\vec{E}\), \(\sigma_b=P_{2n}-P_{1n}\); explains \(E_{1n}-E_{2n}=\sigma_f+\sigma_b\).
   - Magnetic (dual): \(\vec{M}=(\mu_r-1)\vec{H}\), \(K_b=M_{2t}-M_{1t}\); explains \(B_{2t}-B_{1t}=K_f+K_b\).
 - The model-view transform must stay **isotropic**: `MODEL_HALF_HEIGHT` is derived from the play-area aspect ratio, never hard-coded. Anisotropy makes drawn angles disagree with the \(\theta\) readout and the protractor (guarded by `tests/common/view/transform.test.ts`).
-- \(\varepsilon_r\) / \(\mu_r\) sliders are logarithmic with per-screen ranges and per-screen presets (`ELECTRIC_PRESETS` / `MAGNETIC_PRESETS`); D/B and P/M arrows are scaled to fit and show the factor as a `×0.46` badge.
+- \(\varepsilon_r\) / \(\mu_r\) sliders are logarithmic with per-screen ranges and per-screen presets (`ELECTRIC_PRESETS` / `MAGNETIC_PRESETS`); all arrows are scaled to fit the play area (E₁ and E₂, or H₁ and H₂, share one factor) and show the factor as a `×0.46` badge.
 - Gaussian pillbox (Electric) / Amperian loop (Magnetic): draggable along the interface and collapsible in height, with a live per-face tally. Collapsing it turns \(\oint\vec{D}\cdot d\vec{A}=Q_{f,\mathrm{enc}}\) into the boundary condition in front of the student.
 
 ### Boundary conditions
@@ -79,6 +79,11 @@ keep it dynamic, or a non-visual student hears nothing about the fields themselv
 | Path | Covers |
 |---|---|
 | `tests/common/model/interfaceFields.test.ts` | unit tests |
+| `tests/common/model/DualMediaInterfaceModel.test.ts` | reset, presets and angle limits on both models |
+| `tests/common/view/displayScale.test.ts` | every arrow end stays in the play area at the range corners |
+| `tests/common/view/limitingCase.test.ts` | captions appear only when the fields bear them out |
+| `tests/common/view/descriptions.test.ts` | ratio formatting, current details, release messages |
+| `tests/browser/interface-screens.spec.ts` | announcements, captions and equation strip in Chromium (`npx playwright test tests/browser`) |
 | `tests/preferences.test.ts` | preferences start from the query parameters and reset |
 | `tests/common/view/angleArcs.test.ts` | unit tests |
 | `tests/common/view/transform.test.ts` | unit tests |
