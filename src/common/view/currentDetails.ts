@@ -16,6 +16,7 @@ import type { Vector2 } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { CURRENT_DETAILS_SETTINGS } from "../../FieldBoundaryConstants.js";
 import { angleFromNormal } from "../model/interfaceFields.js";
+import { formatRatio } from "./formatRatio.js";
 
 /** Below this a source or bound density counts as zero for description purposes. */
 const NEGLIGIBLE: number = CURRENT_DETAILS_SETTINGS.NEGLIGIBLE;
@@ -54,6 +55,11 @@ export type MagneticDetailsStrings = {
 
 const deg = (field: Vector2): string => StringUtils.toFixedLTR((angleFromNormal(field) * 180) / Math.PI, 1);
 const num = (value: number): string => StringUtils.toFixedLTR(Math.abs(value) < NEGLIGIBLE ? 0 : value, 2);
+
+/** Both angles from the normal in words, e.g. for the readout and for releasing the field tip. */
+export function describeAngles(pattern: string, primary1: Vector2, primary2: Vector2): string {
+  return StringUtils.fillIn(pattern, { theta1: deg(primary1), theta2: deg(primary2) });
+}
 
 export function createElectricDetailsProperty(
   e1Property: TReadOnlyProperty<Vector2>,
@@ -98,13 +104,13 @@ export function createElectricDetailsProperty(
       boundPattern,
     ) => {
       const sentences = [
-        StringUtils.fillIn(anglesPattern, { theta1: deg(e1), theta2: deg(e2) }),
+        describeAngles(anglesPattern, e1, e2),
         StringUtils.fillIn(materialsPattern, { param1: num(eps1), param2: num(eps2) }),
         tangentialContinuous,
         Math.abs(sigmaF) < NEGLIGIBLE ? companionContinuous : StringUtils.fillIn(companionJump, { value: num(sigmaF) }),
         // A large positive σ_f can flip E₂ₙ so the medium-2 field points away
         // from the interface — a striking moment that must not pass in silence.
-        e2.y < 0 ? normalReversed : StringUtils.fillIn(normalRatioPattern, { ratio: num(e2.y / e1.y) }),
+        e2.y < 0 ? normalReversed : StringUtils.fillIn(normalRatioPattern, { ratio: formatRatio(e2.y / e1.y) }),
       ];
       if (Math.abs(sigmaB) >= NEGLIGIBLE) {
         sentences.push(StringUtils.fillIn(boundPattern, { value: num(sigmaB) }));
@@ -157,13 +163,13 @@ export function createMagneticDetailsProperty(
       boundPattern,
     ) => {
       const sentences = [
-        StringUtils.fillIn(anglesPattern, { theta1: deg(h1), theta2: deg(h2) }),
+        describeAngles(anglesPattern, h1, h2),
         StringUtils.fillIn(materialsPattern, { param1: num(mu1), param2: num(mu2) }),
         Math.abs(kF) < NEGLIGIBLE ? tangentialContinuous : StringUtils.fillIn(tangentialJump, { value: num(kF) }),
         companionContinuous,
-        StringUtils.fillIn(normalRatioPattern, { ratio: num(h2.y / h1.y) }),
+        StringUtils.fillIn(normalRatioPattern, { ratio: formatRatio(h2.y / h1.y) }),
       ];
-      // K_f large enough to flip H₂ₜ reverses the tangential field in medium 2.
+      // K_f can set the two tangential fields against each other. Either one may be the one that flipped.
       if (isTangentialReversed(h1, h2)) {
         sentences.push(tangentialReversed);
       }

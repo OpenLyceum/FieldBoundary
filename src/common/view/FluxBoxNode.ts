@@ -31,6 +31,8 @@ export type FluxBoxNodeStrings = {
   boxAccessibleName: TReadOnlyProperty<string>;
   /** Accessible name of the collapse handle. */
   heightAccessibleName: TReadOnlyProperty<string>;
+  /** Spoken when the box or its handle is released: the tally in words. */
+  releaseResponse: TReadOnlyProperty<string>;
 };
 
 export class FluxBoxNode extends Node {
@@ -128,6 +130,7 @@ export class FluxBoxNode extends Node {
 
     outline.addInputListener(
       new RichDragListener({
+        end: () => outline.addAccessibleResponse(strings.releaseResponse.value),
         dragListenerOptions: {
           drag: (event) => {
             applyBoxDrag(outline.globalToParentPoint(event.pointer.point).x);
@@ -151,6 +154,7 @@ export class FluxBoxNode extends Node {
 
     heightHandle.addInputListener(
       new RichDragListener({
+        end: () => heightHandle.addAccessibleResponse(strings.releaseResponse.value),
         dragListenerOptions: {
           drag: (event) => {
             applyHeightDrag(heightHandle.globalToParentPoint(event.pointer.point).y);

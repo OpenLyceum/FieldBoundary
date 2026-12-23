@@ -21,6 +21,8 @@ import FieldBoundaryColors from "../../FieldBoundaryColors.js";
 import { ANGLE_READOUT_NODE_SETTINGS } from "../../FieldBoundaryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { angleFromNormal } from "../model/interfaceFields.js";
+import { describeAngles } from "./currentDetails.js";
+import { formatRatio } from "./formatRatio.js";
 
 /** Below this |tanθ₁| the ratio is numerically meaningless. */
 const MIN_TAN: number = ANGLE_READOUT_NODE_SETTINGS.MIN_TAN;
@@ -114,7 +116,7 @@ export class AngleReadoutNode extends Node {
 
         ratioText.string = StringUtils.fillIn(equationPattern, {
           symbol: ratioLabel,
-          value: defined ? StringUtils.toFixedLTR(tanRatio, 2) : "—",
+          value: defined ? formatRatio(tanRatio) : "—",
         });
 
         if (sourced) {
@@ -125,14 +127,14 @@ export class AngleReadoutNode extends Node {
           ratioText.fill = FieldBoundaryColors.freeComponentColorProperty;
         } else {
           const matches = defined && Math.abs(tanRatio - paramRatio) <= MATCH_TOLERANCE * Math.abs(paramRatio);
-          const predicted = StringUtils.fillIn(predictedPattern, { value: StringUtils.toFixedLTR(paramRatio, 2) });
+          const predicted = StringUtils.fillIn(predictedPattern, { value: formatRatio(paramRatio) });
           predictedText.string = matches ? StringUtils.fillIn(matchMarkPattern, { text: predicted }) : predicted;
           predictedText.fill = FieldBoundaryColors.textColorProperty;
           ratioText.fill = FieldBoundaryColors.accentColorProperty;
         }
 
         this.accessibleParagraph = StringUtils.fillIn(paragraphPattern, {
-          angles: StringUtils.fillIn(accessiblePattern, { theta1: theta1String, theta2: theta2String }),
+          angles: describeAngles(accessiblePattern, p1, p2),
           ratio: ratioText.string,
           predicted: predictedText.string,
         });

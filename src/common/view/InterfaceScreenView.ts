@@ -4,11 +4,11 @@
  * Shared play-area + control-column layout for Electric / Magnetic screens.
  * Screen-specific views map their model onto InterfaceScreenViewConfig.
  */
-import { type BooleanProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
+import { type BooleanProperty, DerivedProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, type Range, Vector2, Vector2Property } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
-import { type Color, KeyboardListener, Node, Rectangle, RichDragListener, Text } from "scenerystack/scenery";
+import { type Color, KeyboardListener, Node, Rectangle, RichDragListener, RichText, Text } from "scenerystack/scenery";
 import { PhetFont, ProtractorNode, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
@@ -17,7 +17,6 @@ import {
   MODEL_HALF_HEIGHT,
   MODEL_HALF_WIDTH,
   PLAY_AREA_HEIGHT,
-  PLAY_AREA_RIGHT_GUTTER,
   PLAY_AREA_TOP_INSET,
   PLAY_AREA_WIDTH,
   SCREEN_VIEW_MARGIN,
@@ -33,6 +32,7 @@ import { BoundaryVectorsNode } from "./BoundaryVectorsNode.js";
 import { BoundSourceNode } from "./BoundSourceNode.js";
 import type { ComponentOverlayMode } from "./ComponentOverlayNode.js";
 import { ComponentOverlayNode } from "./ComponentOverlayNode.js";
+import { describeAngles } from "./currentDetails.js";
 import { EquationStripNode, type EquationStripStrings } from "./EquationStripNode.js";
 import FieldBoundaryHotkeyData from "./FieldBoundaryHotkeyData.js";
 import type { FieldBoundaryA11ySummaryStrings } from "./FieldBoundaryScreenSummaryContent.js";
@@ -42,7 +42,7 @@ import { FluxBoxNode } from "./FluxBoxNode.js";
 import { FluxTallyPanel, type FluxTallyPanelStrings } from "./FluxTallyPanel.js";
 import { FreeSourceControlPanel } from "./FreeSourceControlPanel.js";
 import { FreeSourceOverlayNode } from "./FreeSourceOverlayNode.js";
-import { createFluxTallyProperty } from "./fluxTally.js";
+import { createFluxTallyDescriptionProperty, createFluxTallyProperty } from "./fluxTally.js";
 import { InterfaceBackgroundNode } from "./InterfaceBackgroundNode.js";
 import { LimitingCaseCalloutNode, type LimitingCaseCalloutStrings } from "./LimitingCaseCalloutNode.js";
 import { MagnitudeControlPanel } from "./MagnitudeControlPanel.js";
@@ -88,7 +88,7 @@ export type InterfaceScreenViewConfig = {
       showPrimaryStringProperty: TReadOnlyProperty<string>;
       showCompanionStringProperty: TReadOnlyProperty<string>;
     };
-    /** Announced when a component in medium 2 reverses direction. */
+    /** Announced when a field component starts or stops opposing its medium-1 direction. */
     reversal: {
       reversedProperty: TReadOnlyProperty<boolean>;
       onStringProperty: TReadOnlyProperty<string>;
@@ -241,25 +241,6 @@ export class InterfaceScreenView extends ScreenView {
       }),
     );
 
-    const vectors = new BoundaryVectorsNode(modelViewTransform, {
-      primaryProperty: config.primary1Property,
-      companionProperty: config.companion1Property,
-      transmittedPrimaryProperty: config.primary2Property,
-      transmittedCompanionProperty: config.companion2Property,
-      showPrimaryProperty: config.shared.showPrimaryVectorProperty,
-      showCompanionProperty: config.shared.showCompanionVectorProperty,
-      primaryColorProperty: config.primaryColorProperty,
-      companionColorProperty: config.companionColorProperty,
-      primary1Label: config.primary1Label,
-      primary2Label: config.primary2Label,
-      companion1Label: config.companion1Label,
-      companion2Label: config.companion2Label,
-      dragAccessibleName: a11y.controls.dragPrimaryStringProperty,
-      onPrimaryTip: config.onPrimaryTip,
-    });
-    // Deliberately NOT added here: the vectors go into the scene after the
-    // medium panels, below, so the draggable tip stays on top of them.
-
     // ── Gaussian pillbox / Amperian loop ──────────────────────────────────────
     // Electric integrates D over the pillbox faces; magnetic integrates H along
     // the loop legs.
@@ -271,9 +252,14 @@ export class InterfaceScreenView extends ScreenView {
       config.shared.fluxBox.halfHeightProperty,
       config.shared.fluxBox.width,
     );
+    const tallyDescriptionProperty = createFluxTallyDescriptionProperty(
+      tallyProperty,
+      config.fluxTally.accessiblePattern,
+    );
     const fluxBoxNode = new FluxBoxNode(modelViewTransform, config.shared.fluxBox, tallyProperty, {
       boxAccessibleName: a11y.controls.fluxBoxStringProperty,
       heightAccessibleName: a11y.controls.fluxBoxHeightStringProperty,
+      releaseResponse: tallyDescriptionProperty,
     });
     playLayer.addChild(fluxBoxNode);
 
@@ -371,6 +357,8 @@ export class InterfaceScreenView extends ScreenView {
       new Vector2(playBounds.centerX, modelViewTransform.modelToViewY(0) - LIMITING_CALLOUT_OFFSET_Y),
       config.param1Property,
       config.param2Property,
+      config.primary1Property,
+      config.primary2Property,
       config.limitingCase,
     );
     // The callout drives its own visibility, so the preference hides a parent instead.
@@ -382,6 +370,7 @@ export class InterfaceScreenView extends ScreenView {
       config.mode,
       config.shared.showComponentsProperty,
       config.freeSourceProperty,
+      config,
       config.equationStrip,
     );
     equationStrip.centerX = playBounds.centerX;
@@ -389,9 +378,17 @@ export class InterfaceScreenView extends ScreenView {
     equationStrip.setVisibleProperty(config.preferences.showEquationsProperty);
     this.addChild(equationStrip);
 
-    const fluxTallyPanel = new FluxTallyPanel(tallyProperty, config.shared.fluxBox.showProperty, config.fluxTally);
-    fluxTallyPanel.left = playBounds.minX + PLAY_AREA_INSET;
-    fluxTallyPanel.bottom = medium2Tag.top - PLAY_AREA_INSET;
+    const fluxTallyPanel = new FluxTallyPanel(
+      tallyProperty,
+      config.shared.fluxBox.showProperty,
+      tallyDescriptionProperty,
+      config.fluxTally,
+    );
+    // The hint wraps to a different number of lines in each language, so keep the panel anchored by its bottom.
+    fluxTallyPanel.localBoundsProperty.link(() => {
+      fluxTallyPanel.left = playBounds.minX + PLAY_AREA_INSET;
+      fluxTallyPanel.bottom = medium2Tag.top - PLAY_AREA_INSET;
+    });
     this.addChild(fluxTallyPanel);
 
     const listParent = new Node();
@@ -443,6 +440,27 @@ export class InterfaceScreenView extends ScreenView {
     medium2Panel.bottom = playBounds.maxY - PLAY_AREA_INSET;
     this.addChild(medium2Panel);
 
+    const vectors = new BoundaryVectorsNode(modelViewTransform, {
+      primaryProperty: config.primary1Property,
+      companionProperty: config.companion1Property,
+      transmittedPrimaryProperty: config.primary2Property,
+      transmittedCompanionProperty: config.companion2Property,
+      showPrimaryProperty: config.shared.showPrimaryVectorProperty,
+      showCompanionProperty: config.shared.showCompanionVectorProperty,
+      primaryColorProperty: config.primaryColorProperty,
+      companionColorProperty: config.companionColorProperty,
+      primary1Label: config.primary1Label,
+      primary2Label: config.primary2Label,
+      companion1Label: config.companion1Label,
+      companion2Label: config.companion2Label,
+      panelBoundsProperties: [medium1Panel.boundsProperty, medium2Panel.boundsProperty],
+      dragAccessibleName: a11y.controls.dragPrimaryStringProperty,
+      releaseResponseProperty: new DerivedProperty(
+        [config.angleReadout.accessiblePattern, config.primary1Property, config.primary2Property],
+        describeAngles,
+      ),
+      onPrimaryTip: config.onPrimaryTip,
+    });
     // Above the medium panels: at large magnitude the field tip reaches into the
     // upper-right of the play area, and a knob under a panel cannot be grabbed.
     // Everything in this node except the knob is non-pickable, so the panels
@@ -503,10 +521,10 @@ export class InterfaceScreenView extends ScreenView {
 
     // The unit convention is otherwise only in doc/model.md, which students do
     // not read; every slider and readout would be a bare number.
-    const unitsNote = new Text(ui.unitsNoteStringProperty, {
+    const unitsNote = new RichText(ui.unitsNoteStringProperty, {
       font: new PhetFont(INTERFACE_SCREEN_VIEW_SETTINGS.UNITS_NOTE_FONT_SIZE),
       fill: FieldBoundaryColors.freeComponentColorProperty,
-      maxWidth: PLAY_AREA_RIGHT_GUTTER - INTERFACE_SCREEN_VIEW_SETTINGS.UNITS_NOTE_MAX_WIDTH_OFFSET,
+      lineWrap: INTERFACE_SCREEN_VIEW_SETTINGS.UNITS_NOTE_LINE_WRAP,
     });
     unitsNote.left = controlsLeft;
     unitsNote.top = toolsPanel.bottom + PANEL_SPACING;
@@ -526,7 +544,7 @@ export class InterfaceScreenView extends ScreenView {
     });
     this.addChild(resetAllButton);
 
-    // A component in medium 2 flipping direction is a striking, teachable
+    // A field component flipping direction is a striking, teachable
     // moment that would otherwise pass in silence for description users.
     a11y.reversal.reversedProperty.lazyLink((reversed) => {
       this.addAccessibleResponse(

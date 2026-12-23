@@ -8,9 +8,8 @@
  * The last two rows are the point — when they agree, the student has just
  * derived the boundary condition rather than been told it.
  */
-import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
-import { StringUtils } from "scenerystack/phetcommon";
-import { GridBox, Text, VBox } from "scenerystack/scenery";
+import type { TReadOnlyProperty } from "scenerystack/axon";
+import { GridBox, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
 import { FLUX_TALLY_PANEL_SETTINGS } from "../../FieldBoundaryConstants.js";
@@ -27,7 +26,7 @@ export type FluxTallyPanelStrings = {
   enclosed: TReadOnlyProperty<string>;
   /** Nudge toward collapsing the box. */
   hint: TReadOnlyProperty<string>;
-  /** Accessible summary pattern with {{total}} and {{enclosed}}. */
+  /** Accessible summary pattern with {{total}}, {{enclosed}} and {{sides}}. */
   accessiblePattern: TReadOnlyProperty<string>;
 };
 
@@ -35,6 +34,8 @@ export class FluxTallyPanel extends FieldBoundaryPanel {
   public constructor(
     tallyProperty: TReadOnlyProperty<InterfaceBoxTally>,
     visibleProperty: TReadOnlyProperty<boolean>,
+    /** The tally in words, from createFluxTallyDescriptionProperty. */
+    descriptionProperty: TReadOnlyProperty<string>,
     strings: FluxTallyPanelStrings,
   ) {
     const labelFont = new PhetFont(FLUX_TALLY_PANEL_SETTINGS.LABEL_FONT_SIZE);
@@ -77,10 +78,11 @@ export class FluxTallyPanel extends FieldBoundaryPanel {
       ],
     });
 
-    const hint = new Text(strings.hint, {
+    // Wraps rather than shrinking to fit: this is the instruction for the tool.
+    const hint = new RichText(strings.hint, {
       font: new PhetFont(FLUX_TALLY_PANEL_SETTINGS.HINT_FONT_SIZE),
       fill: FieldBoundaryColors.freeComponentColorProperty,
-      maxWidth: FLUX_TALLY_PANEL_SETTINGS.HINT_MAX_WIDTH,
+      lineWrap: FLUX_TALLY_PANEL_SETTINGS.HINT_LINE_WRAP,
     });
 
     super(
@@ -91,13 +93,7 @@ export class FluxTallyPanel extends FieldBoundaryPanel {
       }),
       {
         visibleProperty,
-        accessibleParagraph: new DerivedProperty([tallyProperty, strings.accessiblePattern], (tally, pattern) =>
-          StringUtils.fillIn(pattern, {
-            total: formatTallyValue(tally.total),
-            enclosed: formatTallyValue(tally.enclosedFree),
-            sides: formatTallyValue(Math.abs(tally.right)),
-          }),
-        ),
+        accessibleParagraph: descriptionProperty,
       },
     );
   }

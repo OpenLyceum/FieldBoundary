@@ -25,13 +25,19 @@
  * each other.
  */
 import { Multilink, type Property, type TReadOnlyProperty } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import { Bounds2, Vector2 } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Line, Node, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
-import { COMPANION_SCALE_HEADROOM, COMPONENT_OVERLAY_NODE_SETTINGS } from "../../FieldBoundaryConstants.js";
-import { displayScale } from "./displayScale.js";
+import {
+  COMPANION_SCALE_HEADROOM,
+  COMPONENT_OVERLAY_NODE_SETTINGS,
+  MODEL_HALF_HEIGHT,
+  MODEL_HALF_WIDTH,
+} from "../../FieldBoundaryConstants.js";
+import { fitScale, secondaryScale } from "./displayScale.js";
 import { COMPANION_LANE, PRIMARY_LANE, projectionCorners } from "./vectorLanes.js";
 
 export type ComponentOverlayMode = "electric" | "magnetic";
@@ -55,7 +61,15 @@ export class ComponentOverlayNode extends Node {
     showPrimaryProperty: TReadOnlyProperty<boolean>,
     showCompanionProperty: TReadOnlyProperty<boolean>,
   ) {
-    super({ visibleProperty });
+    super({
+      visibleProperty,
+      // A safeguard: the scales below already keep the projections in the play area.
+      clipArea: Shape.bounds(
+        modelViewTransform.modelToViewBounds(
+          new Bounds2(-MODEL_HALF_WIDTH, -MODEL_HALF_HEIGHT, MODEL_HALF_WIDTH, MODEL_HALF_HEIGHT),
+        ),
+      ),
+    });
 
     const originView = modelViewTransform.modelToViewPosition(new Vector2(0, 0));
     const font = new PhetFont(COMPONENT_OVERLAY_NODE_SETTINGS.FONT_SIZE);
@@ -156,10 +170,11 @@ export class ComponentOverlayNode extends Node {
         const tangentialContinuous = eMode || !sourced;
         const normalCompanionContinuous = !(eMode && sourced);
 
-        const scale = displayScale([c1, c2], [p1, p2], COMPANION_SCALE_HEADROOM);
+        const primaryScale = fitScale([p1, p2]);
+        const scale = secondaryScale([c1, c2], [p1, p2], COMPANION_SCALE_HEADROOM);
 
-        const p1Mids = setRectangle(primary1Rect, p1, false, PRIMARY_LANE);
-        setRectangle(primary2Rect, p2, true, PRIMARY_LANE);
+        const p1Mids = setRectangle(primary1Rect, p1.timesScalar(primaryScale), false, PRIMARY_LANE);
+        setRectangle(primary2Rect, p2.timesScalar(primaryScale), true, PRIMARY_LANE);
         const c1Mids = setRectangle(companion1Rect, c1.timesScalar(scale), false, COMPANION_LANE);
         setRectangle(companion2Rect, c2.timesScalar(scale), true, COMPANION_LANE);
 

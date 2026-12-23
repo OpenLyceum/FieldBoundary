@@ -11,7 +11,7 @@
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { Vector2 } from "scenerystack/dot";
+import { Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import type { ModelViewTransform2 } from "scenerystack/phetcommon";
 import type { Color } from "scenerystack/scenery";
@@ -25,8 +25,10 @@ import {
   BOUNDARY_VECTORS_NODE_SETTINGS,
   COMPANION_ARROW_TAIL_WIDTH,
   COMPANION_SCALE_HEADROOM,
+  MODEL_HALF_HEIGHT,
+  MODEL_HALF_WIDTH,
 } from "../../FieldBoundaryConstants.js";
-import { displayScale, formatScaleBadge } from "./displayScale.js";
+import { fitScale, formatScaleBadge, secondaryScale } from "./displayScale.js";
 import { COMPANION_LANE, laneOffset, PRIMARY_LANE } from "./vectorLanes.js";
 
 /** Radius of the field-tip drag knob, and how far its touch and mouse areas reach past it, px. */
@@ -47,8 +49,23 @@ export type BoundaryVectorsNodeOptions = {
   primary2Label: TReadOnlyProperty<string>;
   companion1Label: TReadOnlyProperty<string>;
   companion2Label: TReadOnlyProperty<string>;
+  /** Bounds of the medium panels, which the labels steer clear of. */
+  panelBoundsProperties: readonly TReadOnlyProperty<Bounds2>[];
   dragAccessibleName: TReadOnlyProperty<string>;
+  /** Spoken when the tip is released: the angles it was left at. */
+  releaseResponseProperty: TReadOnlyProperty<string>;
+  /** Receives the tip in true model units, whatever scale the arrow is drawn at. */
   onPrimaryTip: (tipModel: Vector2) => void;
+};
+
+/** Where a label sits relative to the far end of its arrow, px. */
+type LabelLayout = {
+  xOffset: number;
+  yOffset: number;
+  /** True puts the label's bottom at the offset, false its top. */
+  above: boolean;
+  /** Badge next to the label, or on the side of it away from the arrow end. */
+  badge: "beside" | "stacked";
 };
 
 export class BoundaryVectorsNode extends Node {
@@ -100,11 +117,13 @@ export class BoundaryVectorsNode extends Node {
       fill: options.companionColorProperty,
     });
 
-    // The companion arrows are shrunk to stay on screen at large εᵣ / μᵣ. Say so
-    // on screen — otherwise the drawn lengths invite a false |D| : |E| reading.
+    // Arrows are shrunk to stay in the play area. Say so on screen — otherwise the
+    // drawn lengths invite a false |D| : |E| reading.
     const badgeFont = new PhetFont(BOUNDARY_VECTORS_NODE_SETTINGS.BADGE_FONT_SIZE);
     const c1ScaleBadge = new Text("", { font: badgeFont, fill: options.companionColorProperty });
     const c2ScaleBadge = new Text("", { font: badgeFont, fill: options.companionColorProperty });
+    const p1ScaleBadge = new Text("", { font: badgeFont, fill: options.primaryColorProperty });
+    const p2ScaleBadge = new Text("", { font: badgeFont, fill: options.primaryColorProperty });
 
     const knob = new Circle(KNOB_RADIUS, {
       cursor: "pointer",
@@ -128,7 +147,7 @@ export class BoundaryVectorsNode extends Node {
     for (const decoration of [primary1, primary2, companion1, companion2]) {
       decoration.pickable = false;
     }
-    for (const label of [p1Label, p2Label, c1Label, c2Label, c1ScaleBadge, c2ScaleBadge]) {
+    for (const label of [p1Label, p2Label, c1Label, c2Label, p1ScaleBadge, p2ScaleBadge, c1ScaleBadge, c2ScaleBadge]) {
       label.pickable = false;
     }
 
@@ -136,13 +155,21 @@ export class BoundaryVectorsNode extends Node {
     // each member: `update` below still writes `.visible` on the scale badges,
     // and writing that on a node whose own visibleProperty is bound to a shared
     // toggle would flip the toggle itself.
+    // The scales below already keep the arrows inside the play area; the clip is a
+    // safeguard so that nothing here can ever paint over the control panels.
+    const playBounds = modelViewTransform.modelToViewBounds(
+      new Bounds2(-MODEL_HALF_WIDTH, -MODEL_HALF_HEIGHT, MODEL_HALF_WIDTH, MODEL_HALF_HEIGHT),
+    );
+    const clipArea = Shape.bounds(playBounds);
     const companionLayer = new Node({
+      clipArea,
       visibleProperty: options.showCompanionProperty,
       children: [companion1, companion2, c1Label, c2Label, c1ScaleBadge, c2ScaleBadge],
     });
     const primaryLayer = new Node({
+      clipArea,
       visibleProperty: options.showPrimaryProperty,
-      children: [primary1, primary2, p1Label, p2Label],
+      children: [primary1, primary2, p1Label, p2Label, p1ScaleBadge, p2ScaleBadge],
     });
     // Knob last and always visible: it is the only way to change the field
     // angle, so hiding the primary arrow must not take the control away with it.
@@ -178,43 +205,108 @@ export class BoundaryVectorsNode extends Node {
       return tail;
     };
 
+    // Put a label and its badge beside the far end of their arrow: on the right, or
+    // on the left when a medium panel is in the way. Then keep both in the play area.
+    const placeLabel = (label: Text, badge: Text, end: Vector2, layout: LabelLayout): void => {
+      const put = (side: 1 | -1): Bounds2 => {
+        const y = end.y + layout.yOffset;
+        const x = end.x + side * layout.xOffset;
+        if (layout.above) {
+          label.bottom = y;
+        } else {
+          label.top = y;
+        }
+        if (side === 1) {
+          label.left = x;
+        } else {
+          label.right = x;
+        }
+        if (layout.badge === "beside") {
+          badge.centerY = label.centerY;
+          if (side === 1) {
+            badge.left = label.right + BOUNDARY_VECTORS_NODE_SETTINGS.PRIMARY_BADGE_X_OFFSET;
+          } else {
+            badge.right = label.left - BOUNDARY_VECTORS_NODE_SETTINGS.PRIMARY_BADGE_X_OFFSET;
+          }
+        } else {
+          if (side === 1) {
+            badge.left = label.left;
+          } else {
+            badge.right = label.right;
+          }
+          if (layout.above) {
+            badge.bottom = label.top - 1;
+          } else {
+            badge.top = label.bottom + 1;
+          }
+        }
+        return badge.visible ? label.bounds.union(badge.bounds) : label.bounds;
+      };
+
+      let bounds = put(1);
+      if (options.panelBoundsProperties.some((panelBounds) => panelBounds.value.intersectsBounds(bounds))) {
+        bounds = put(-1);
+      }
+      const dx = Math.max(0, playBounds.minX - bounds.minX) - Math.max(0, bounds.maxX - playBounds.maxX);
+      const dy = Math.max(0, playBounds.minY - bounds.minY) - Math.max(0, bounds.maxY - playBounds.maxY);
+      label.translate(dx, dy);
+      badge.translate(dx, dy);
+    };
+
+    /** Factor the primary arrows are currently drawn at. */
+    let primaryScale = 1;
+
     const update = (): void => {
       const p1 = options.primaryProperty.value;
       const c1 = options.companionProperty.value;
       const p2 = options.transmittedPrimaryProperty.value;
       const c2 = options.transmittedCompanionProperty.value;
-      const scale = displayScale([c1, c2], [p1, p2], COMPANION_SCALE_HEADROOM);
+      primaryScale = fitScale([p1, p2]);
+      const scale = secondaryScale([c1, c2], [p1, p2], COMPANION_SCALE_HEADROOM);
 
-      const tipP1 = setArrow(primary1, p1, PRIMARY_LANE);
+      const tipP1 = setArrow(primary1, p1.timesScalar(primaryScale), PRIMARY_LANE);
       const tipC1 = setArrow(companion1, c1.timesScalar(scale), COMPANION_LANE);
-      const tailP2 = setArrowMedium2(primary2, p2, PRIMARY_LANE);
+      const tailP2 = setArrowMedium2(primary2, p2.timesScalar(primaryScale), PRIMARY_LANE);
       const tailC2 = setArrowMedium2(companion2, c2.timesScalar(scale), COMPANION_LANE);
 
       knob.center = tipP1;
-      p1Label.leftBottom = tipP1.plusXY(
-        BOUNDARY_VECTORS_NODE_SETTINGS.P1_LABEL_X_OFFSET,
-        BOUNDARY_VECTORS_NODE_SETTINGS.P1_LABEL_Y_OFFSET,
-      );
-      c1Label.leftTop = tipC1.plusXY(
-        BOUNDARY_VECTORS_NODE_SETTINGS.C1_LABEL_X_OFFSET,
-        BOUNDARY_VECTORS_NODE_SETTINGS.C1_LABEL_Y_OFFSET,
-      );
-      p2Label.leftTop = tailP2.plusXY(
-        BOUNDARY_VECTORS_NODE_SETTINGS.P2_LABEL_X_OFFSET,
-        BOUNDARY_VECTORS_NODE_SETTINGS.P2_LABEL_Y_OFFSET,
-      );
-      c2Label.leftBottom = tailC2.plusXY(
-        BOUNDARY_VECTORS_NODE_SETTINGS.C2_LABEL_X_OFFSET,
-        BOUNDARY_VECTORS_NODE_SETTINGS.C2_LABEL_Y_OFFSET,
-      );
 
       const badge = formatScaleBadge(scale);
       c1ScaleBadge.string = badge;
       c2ScaleBadge.string = badge;
       c1ScaleBadge.visible = badge.length > 0;
       c2ScaleBadge.visible = badge.length > 0;
-      c1ScaleBadge.leftTop = c1Label.leftBottom.plusXY(0, 1);
-      c2ScaleBadge.leftBottom = c2Label.leftTop.plusXY(0, -1);
+
+      const primaryBadge = formatScaleBadge(primaryScale);
+      p1ScaleBadge.string = primaryBadge;
+      p2ScaleBadge.string = primaryBadge;
+      p1ScaleBadge.visible = primaryBadge.length > 0;
+      p2ScaleBadge.visible = primaryBadge.length > 0;
+
+      placeLabel(p1Label, p1ScaleBadge, tipP1, {
+        xOffset: BOUNDARY_VECTORS_NODE_SETTINGS.P1_LABEL_X_OFFSET,
+        yOffset: BOUNDARY_VECTORS_NODE_SETTINGS.P1_LABEL_Y_OFFSET,
+        above: true,
+        badge: "beside",
+      });
+      placeLabel(p2Label, p2ScaleBadge, tailP2, {
+        xOffset: BOUNDARY_VECTORS_NODE_SETTINGS.P2_LABEL_X_OFFSET,
+        yOffset: BOUNDARY_VECTORS_NODE_SETTINGS.P2_LABEL_Y_OFFSET,
+        above: false,
+        badge: "beside",
+      });
+      placeLabel(c1Label, c1ScaleBadge, tipC1, {
+        xOffset: BOUNDARY_VECTORS_NODE_SETTINGS.C1_LABEL_X_OFFSET,
+        yOffset: BOUNDARY_VECTORS_NODE_SETTINGS.C1_LABEL_Y_OFFSET,
+        above: false,
+        badge: "stacked",
+      });
+      placeLabel(c2Label, c2ScaleBadge, tailC2, {
+        xOffset: BOUNDARY_VECTORS_NODE_SETTINGS.C2_LABEL_X_OFFSET,
+        yOffset: BOUNDARY_VECTORS_NODE_SETTINGS.C2_LABEL_Y_OFFSET,
+        above: true,
+        badge: "stacked",
+      });
     };
 
     Multilink.multilink(
@@ -226,24 +318,36 @@ export class BoundaryVectorsNode extends Node {
       ],
       update,
     );
+    // The panels resize with the language.
+    for (const panelBoundsProperty of options.panelBoundsProperties) {
+      panelBoundsProperty.lazyLink(update);
+    }
 
-    const applyDrag = (viewPoint: Vector2): void => {
-      const modelTip = modelViewTransform.viewToModelPosition(viewPoint);
-      options.onPrimaryTip(modelTip);
+    // The knob rides the drawn tip, so undo the display scale to get the true one.
+    const applyPointerDrag = (viewPoint: Vector2): void => {
+      options.onPrimaryTip(modelViewTransform.viewToModelPosition(viewPoint).timesScalar(1 / primaryScale));
+    };
+
+    // Arrow keys step from the tip at its true length. Stepping from the drawn tip
+    // would turn a strongly shrunken arrow by a wild angle on every key press.
+    const applyKeyboardDrag = (viewDelta: Vector2): void => {
+      options.onPrimaryTip(options.primaryProperty.value.plus(modelViewTransform.viewToModelDelta(viewDelta)));
     };
 
     knob.addInputListener(
       new RichDragListener({
+        // On release rather than while dragging, so the angles are heard once.
+        end: () => knob.addAccessibleResponse(options.releaseResponseProperty.value),
         dragListenerOptions: {
           drag: (event) => {
-            applyDrag(knob.globalToParentPoint(event.pointer.point));
+            applyPointerDrag(knob.globalToParentPoint(event.pointer.point));
           },
         },
         keyboardDragListenerOptions: {
           dragSpeed: 80,
           shiftDragSpeed: 30,
           drag: (_event, listener) => {
-            applyDrag(knob.center.plus(listener.modelDelta));
+            applyKeyboardDrag(listener.modelDelta);
           },
         },
       }),

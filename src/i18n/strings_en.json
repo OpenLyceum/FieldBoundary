@@ -70,12 +70,16 @@
       "dNormal": "D₁ₙ = D₂ₙ",
       "dNormalJump": "D₁ₙ − D₂ₙ = σ_f",
       "eNormal": "E₁ₙ ≠ E₂ₙ",
+      "eNormalEqual": "E₁ₙ = E₂ₙ",
       "dTangential": "D₁ₜ ≠ D₂ₜ",
+      "dTangentialEqual": "D₁ₜ = D₂ₜ",
       "hTangential": "H₁ₜ = H₂ₜ",
       "hTangentialJump": "H₂ₜ − H₁ₜ = K_f",
       "bNormal": "B₁ₙ = B₂ₙ",
       "hNormal": "H₁ₙ ≠ H₂ₙ",
+      "hNormalEqual": "H₁ₙ = H₂ₙ",
       "bTangential": "B₁ₜ ≠ B₂ₜ",
+      "bTangentialEqual": "B₁ₜ = B₂ₜ",
       "duality": "Duality with the other screen:  Eₜ ↔ Hₜ,  Dₙ ↔ Bₙ,  σ_f ↔ K_f,  P ↔ M",
       "accessiblePattern": "{{title}}: {{terms}}. {{duality}}",
       "termSeparator": "; "
@@ -92,8 +96,8 @@
       "magneticTotal": "Total ∮ H·dl",
       "electricEnclosed": "Q_f enclosed (σ_f w)",
       "magneticEnclosed": "I_f enclosed (K_f w)",
-      "electricHint": "Drag the handle to collapse the box: the side terms → 0, leaving D₁ₙ − D₂ₙ = σ_f.",
-      "magneticHint": "Drag the handle to collapse the loop: the side terms → 0, leaving H₂ₜ − H₁ₜ = K_f."
+      "electricHint": "Drag the handle to collapse the box: the side terms → 0, leaving D₁ₙ − D₂ₙ = σ_f.",
+      "magneticHint": "Drag the handle to collapse the loop: the side terms → 0, leaving H₂ₜ − H₁ₜ = K_f."
     },
     "callout": {
       "electricMedium2": "εᵣ₂ ≫ εᵣ₁ — E₂ swings almost parallel to the interface: E₂ₙ → 0 while E₂ₜ = E₁ₜ is unchanged.",
@@ -137,7 +141,7 @@
         "restored": "The normal electric field in medium 2 points toward medium 1 again."
       },
       "angleReadout": "E₁ is {{theta1}} degrees from the normal; E₂ is {{theta2}} degrees.",
-      "fluxTally": "Total flux through the pillbox is {{total}}; the enclosed free charge is {{enclosed}}; each side face contributes {{sides}}.",
+      "fluxTally": "Total flux through the pillbox is {{total}}; the enclosed free charge is {{enclosed}}; the side faces contribute plus and minus {{sides}}, which cancel.",
       "controls": {
         "dragE1": "Incident electric field E₁ direction",
         "eps1": "Relative permittivity of medium 1",
@@ -171,15 +175,15 @@
         "tangentialJump": "Free surface current is {{value}}, so tangential H jumps by that amount across the interface.",
         "normalCompanionContinuous": "Normal B is continuous: B₁ₙ equals B₂ₙ.",
         "normalRatio": "Normal H in medium 2 is {{ratio}} times normal H in medium 1.",
-        "tangentialReversed": "Tangential H in medium 2 has reversed: it now points opposite to tangential H in medium 1.",
+        "tangentialReversed": "Tangential H points in opposite directions in the two media.",
         "boundCurrent": "Bound surface current K_b is {{value}}."
       },
       "alerts": {
-        "reversed": "The tangential magnetic field in medium 2 has reversed and now points the opposite way.",
-        "restored": "The tangential magnetic field in medium 2 points the same way as in medium 1 again."
+        "reversed": "Tangential H now points in opposite directions in the two media.",
+        "restored": "Tangential H no longer points in opposite directions in the two media."
       },
       "angleReadout": "H₁ is {{theta1}} degrees from the normal; H₂ is {{theta2}} degrees.",
-      "fluxTally": "Total circulation around the loop is {{total}}; the enclosed free current is {{enclosed}}; each side leg contributes {{sides}}.",
+      "fluxTally": "Total circulation around the loop is {{total}}; the enclosed free current is {{enclosed}}; the side legs contribute plus and minus {{sides}}, which cancel.",
       "controls": {
         "dragH1": "Incident magnetic field H₁ direction",
         "mu1": "Relative permeability of medium 1",

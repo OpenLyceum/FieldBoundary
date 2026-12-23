@@ -70,12 +70,16 @@
       "dNormal": "D₁ₙ = D₂ₙ",
       "dNormalJump": "D₁ₙ − D₂ₙ = σ_f",
       "eNormal": "E₁ₙ ≠ E₂ₙ",
+      "eNormalEqual": "E₁ₙ = E₂ₙ",
       "dTangential": "D₁ₜ ≠ D₂ₜ",
+      "dTangentialEqual": "D₁ₜ = D₂ₜ",
       "hTangential": "H₁ₜ = H₂ₜ",
       "hTangentialJump": "H₂ₜ − H₁ₜ = K_f",
       "bNormal": "B₁ₙ = B₂ₙ",
       "hNormal": "H₁ₙ ≠ H₂ₙ",
+      "hNormalEqual": "H₁ₙ = H₂ₙ",
       "bTangential": "B₁ₜ ≠ B₂ₜ",
+      "bTangentialEqual": "B₁ₜ = B₂ₜ",
       "duality": "Dualidad con la otra pantalla:  Eₜ ↔ Hₜ,  Dₙ ↔ Bₙ,  σ_f ↔ K_f,  P ↔ M",
       "accessiblePattern": "{{title}}: {{terms}}. {{duality}}",
       "termSeparator": "; "
@@ -92,8 +96,8 @@
       "magneticTotal": "Total ∮ H·dl",
       "electricEnclosed": "Q_f encerrada (σ_f w)",
       "magneticEnclosed": "I_f encerrada (K_f w)",
-      "electricHint": "Aplana la caja con el tirador: los términos laterales → 0 y queda D₁ₙ − D₂ₙ = σ_f.",
-      "magneticHint": "Aplana la espira con el tirador: los términos laterales → 0 y queda H₂ₜ − H₁ₜ = K_f."
+      "electricHint": "Aplana la caja con el tirador: los términos laterales → 0 y queda D₁ₙ − D₂ₙ = σ_f.",
+      "magneticHint": "Aplana la espira con el tirador: los términos laterales → 0 y queda H₂ₜ − H₁ₜ = K_f."
     },
     "callout": {
       "electricMedium2": "εᵣ₂ ≫ εᵣ₁ — E₂ gira casi paralelo a la interfaz: E₂ₙ → 0 mientras E₂ₜ = E₁ₜ no cambia.",
@@ -137,7 +141,7 @@
         "restored": "El campo eléctrico normal en el medio 2 vuelve a apuntar hacia el medio 1."
       },
       "angleReadout": "E₁ está a {{theta1}} grados de la normal; E₂ está a {{theta2}} grados.",
-      "fluxTally": "El flujo total a través de la caja es {{total}}; la carga libre encerrada es {{enclosed}}; cada cara lateral aporta {{sides}}.",
+      "fluxTally": "El flujo total a través de la caja es {{total}}; la carga libre encerrada es {{enclosed}}; las caras laterales aportan más y menos {{sides}}, que se cancelan.",
       "controls": {
         "dragE1": "Dirección del campo eléctrico incidente E₁",
         "eps1": "Permitividad relativa del medio 1",
@@ -171,15 +175,15 @@
         "tangentialJump": "La corriente superficial libre es {{value}}, así que la componente tangencial de H salta esa cantidad en la interfaz.",
         "normalCompanionContinuous": "La componente normal de B es continua: B₁ₙ es igual a B₂ₙ.",
         "normalRatio": "La componente normal de H en el medio 2 es {{ratio}} veces la del medio 1.",
-        "tangentialReversed": "La componente tangencial de H en el medio 2 se ha invertido: ahora apunta al revés que en el medio 1.",
+        "tangentialReversed": "La componente tangencial de H apunta en sentidos opuestos en los dos medios.",
         "boundCurrent": "La corriente superficial ligada K_b es {{value}}."
       },
       "alerts": {
-        "reversed": "El campo magnético tangencial en el medio 2 se ha invertido y ahora apunta en sentido contrario.",
-        "restored": "El campo magnético tangencial en el medio 2 vuelve a apuntar igual que en el medio 1."
+        "reversed": "La componente tangencial de H ahora apunta en sentidos opuestos en los dos medios.",
+        "restored": "La componente tangencial de H ya no apunta en sentidos opuestos en los dos medios."
       },
       "angleReadout": "H₁ está a {{theta1}} grados de la normal; H₂ está a {{theta2}} grados.",
-      "fluxTally": "La circulación total en la espira es {{total}}; la corriente libre encerrada es {{enclosed}}; cada lado lateral aporta {{sides}}.",
+      "fluxTally": "La circulación total en la espira es {{total}}; la corriente libre encerrada es {{enclosed}}; los lados laterales aportan más y menos {{sides}}, que se cancelan.",
       "controls": {
         "dragH1": "Dirección del campo magnético incidente H₁",
         "mu1": "Permeabilidad relativa del medio 1",

@@ -1,9 +1,11 @@
 /**
  * displayScale.ts
  *
- * One implementation of the "shrink the secondary arrows so large εᵣ / μᵣ stay
- * on screen" rule, shared by the vector, component-overlay, and bound-source
- * layers (it used to exist as three near-identical copies that could drift).
+ * One implementation of the rules that keep every arrow inside the play area,
+ * shared by the vector, component-overlay, and bound-source layers:
+ *   • E₁ and E₂ (or H₁ and H₂) share one factor that fits both;
+ *   • the secondary pairs (D / B, P / M) share another, measured against the
+ *     fitted primaries, so large εᵣ / μᵣ do not bury them.
  *
  * The factor is deliberately surfaced in the UI via `formatScaleBadge`:
  * comparing arrow lengths is the most natural thing a student does with two
@@ -12,15 +14,30 @@
 import type { Vector2 } from "scenerystack/dot";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
+import { VECTOR_FIT_HALF_HEIGHT, VECTOR_FIT_HALF_WIDTH } from "../../FieldBoundaryConstants.js";
 
 /**
- * Largest factor ≤ 1 that keeps every vector in `scaled` within `headroom`
- * times the longest vector in `reference`.
+ * Largest factor ≤ 1 that keeps every vector, drawn from the origin in either
+ * direction, inside the play area.
  */
-export function displayScale(scaled: readonly Vector2[], reference: readonly Vector2[], headroom: number): number {
-  const maxScaled = Math.max(...scaled.map((v) => v.magnitude), 1e-6);
-  const maxReference = Math.max(...reference.map((v) => v.magnitude), 1e-6);
-  return Math.min(1, (maxReference * headroom) / maxScaled);
+export function fitScale(vectors: readonly Vector2[]): number {
+  const maxX = Math.max(...vectors.map((v) => Math.abs(v.x)), 1e-6);
+  const maxY = Math.max(...vectors.map((v) => Math.abs(v.y)), 1e-6);
+  return Math.min(1, VECTOR_FIT_HALF_WIDTH / maxX, VECTOR_FIT_HALF_HEIGHT / maxY);
+}
+
+/**
+ * Largest factor ≤ 1 that keeps every vector in `secondaries` inside the play
+ * area and within `headroom` times the longest primary *as drawn*.
+ */
+export function secondaryScale(
+  secondaries: readonly Vector2[],
+  primaries: readonly Vector2[],
+  headroom: number,
+): number {
+  const maxSecondary = Math.max(...secondaries.map((v) => v.magnitude), 1e-6);
+  const maxPrimary = Math.max(...primaries.map((v) => v.magnitude), 1e-6) * fitScale(primaries);
+  return Math.min(fitScale(secondaries), (maxPrimary * headroom) / maxSecondary);
 }
 
 /** True when the scale factor is close enough to 1 that no badge is warranted. */

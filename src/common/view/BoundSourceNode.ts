@@ -29,7 +29,7 @@ import {
   COMPANION_ARROW_TAIL_WIDTH,
   MODEL_HALF_WIDTH,
 } from "../../FieldBoundaryConstants.js";
-import { displayScale, formatScaleBadge } from "./displayScale.js";
+import { formatScaleBadge, secondaryScale } from "./displayScale.js";
 import { createChargeMarker, createCurrentMarker, MARKER_RADIUS } from "./interfaceMarkers.js";
 import { BOUND_LANE, laneOffset } from "./vectorLanes.js";
 
@@ -169,7 +169,7 @@ export class BoundSourceNode extends Node {
         options.primary2Property,
       ],
       (bound1, bound2, boundSource, primary1, primary2) => {
-        const scale = displayScale([bound1, bound2], [primary1, primary2], BOUND_SCALE_HEADROOM);
+        const scale = secondaryScale([bound1, bound2], [primary1, primary2], BOUND_SCALE_HEADROOM);
         const scaled1 = bound1.timesScalar(scale);
         const scaled2 = bound2.timesScalar(scale);
 

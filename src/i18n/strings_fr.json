@@ -70,12 +70,16 @@
       "dNormal": "D₁ₙ = D₂ₙ",
       "dNormalJump": "D₁ₙ − D₂ₙ = σ_f",
       "eNormal": "E₁ₙ ≠ E₂ₙ",
+      "eNormalEqual": "E₁ₙ = E₂ₙ",
       "dTangential": "D₁ₜ ≠ D₂ₜ",
+      "dTangentialEqual": "D₁ₜ = D₂ₜ",
       "hTangential": "H₁ₜ = H₂ₜ",
       "hTangentialJump": "H₂ₜ − H₁ₜ = K_f",
       "bNormal": "B₁ₙ = B₂ₙ",
       "hNormal": "H₁ₙ ≠ H₂ₙ",
+      "hNormalEqual": "H₁ₙ = H₂ₙ",
       "bTangential": "B₁ₜ ≠ B₂ₜ",
+      "bTangentialEqual": "B₁ₜ = B₂ₜ",
       "duality": "Dualité avec l'autre écran :  Eₜ ↔ Hₜ,  Dₙ ↔ Bₙ,  σ_f ↔ K_f,  P ↔ M",
       "accessiblePattern": "{{title}} : {{terms}}. {{duality}}",
       "termSeparator": "; "
@@ -92,8 +96,8 @@
       "magneticTotal": "Total ∮ H·dl",
       "electricEnclosed": "Q_f enfermée (σ_f w)",
       "magneticEnclosed": "I_f enfermé (K_f w)",
-      "electricHint": "Aplatissez la boîte avec la poignée : les termes latéraux → 0, il reste D₁ₙ − D₂ₙ = σ_f.",
-      "magneticHint": "Aplatissez la boucle avec la poignée : les termes latéraux → 0, il reste H₂ₜ − H₁ₜ = K_f."
+      "electricHint": "Aplatissez la boîte avec la poignée : les termes latéraux → 0, il reste D₁ₙ − D₂ₙ = σ_f.",
+      "magneticHint": "Aplatissez la boucle avec la poignée : les termes latéraux → 0, il reste H₂ₜ − H₁ₜ = K_f."
     },
     "callout": {
       "electricMedium2": "εᵣ₂ ≫ εᵣ₁ — E₂ bascule presque parallèlement à l'interface : E₂ₙ → 0 alors que E₂ₜ = E₁ₜ reste inchangée.",
@@ -137,7 +141,7 @@
         "restored": "Le champ électrique normal dans le milieu 2 pointe de nouveau vers le milieu 1."
       },
       "angleReadout": "E₁ est à {{theta1}} degrés de la normale ; E₂ est à {{theta2}} degrés.",
-      "fluxTally": "Le flux total à travers la boîte vaut {{total}} ; la charge libre enfermée vaut {{enclosed}} ; chaque face latérale contribue pour {{sides}}.",
+      "fluxTally": "Le flux total à travers la boîte vaut {{total}} ; la charge libre enfermée vaut {{enclosed}} ; les faces latérales contribuent pour plus et moins {{sides}}, qui s'annulent.",
       "controls": {
         "dragE1": "Direction du champ électrique incident E₁",
         "eps1": "Permittivité relative du milieu 1",
@@ -171,15 +175,15 @@
         "tangentialJump": "Le courant surfacique libre vaut {{value}}, donc la composante tangentielle de H saute de cette valeur à l'interface.",
         "normalCompanionContinuous": "La composante normale de B est continue : B₁ₙ égale B₂ₙ.",
         "normalRatio": "La composante normale de H dans le milieu 2 vaut {{ratio}} fois celle du milieu 1.",
-        "tangentialReversed": "La composante tangentielle de H dans le milieu 2 s'est inversée : elle pointe maintenant à l'opposé de celle du milieu 1.",
+        "tangentialReversed": "La composante tangentielle de H pointe en sens opposés dans les deux milieux.",
         "boundCurrent": "Le courant surfacique lié K_b vaut {{value}}."
       },
       "alerts": {
-        "reversed": "Le champ magnétique tangentiel dans le milieu 2 s'est inversé et pointe maintenant en sens contraire.",
-        "restored": "Le champ magnétique tangentiel dans le milieu 2 pointe de nouveau dans le même sens que dans le milieu 1."
+        "reversed": "La composante tangentielle de H pointe maintenant en sens opposés dans les deux milieux.",
+        "restored": "La composante tangentielle de H ne pointe plus en sens opposés dans les deux milieux."
       },
       "angleReadout": "H₁ est à {{theta1}} degrés de la normale ; H₂ est à {{theta2}} degrés.",
-      "fluxTally": "La circulation totale sur la boucle vaut {{total}} ; le courant libre enfermé vaut {{enclosed}} ; chaque côté latéral contribue pour {{sides}}.",
+      "fluxTally": "La circulation totale sur la boucle vaut {{total}} ; le courant libre enfermé vaut {{enclosed}} ; les côtés latéraux contribuent pour plus et moins {{sides}}, qui s'annulent.",
       "controls": {
         "dragH1": "Direction du champ magnétique incident H₁",
         "mu1": "Perméabilité relative du milieu 1",

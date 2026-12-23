@@ -125,8 +125,10 @@ export class ElectricScreenView extends InterfaceScreenView {
           continuousTerm: ui.equations.eTangentialStringProperty,
           conditionalTerm: ui.equations.dNormalStringProperty,
           conditionalJumpTerm: ui.equations.dNormalJumpStringProperty,
-          discontinuousTerm1: ui.equations.eNormalStringProperty,
-          discontinuousTerm2: ui.equations.dTangentialStringProperty,
+          primaryNormalUnequal: ui.equations.eNormalStringProperty,
+          primaryNormalEqual: ui.equations.eNormalEqualStringProperty,
+          companionTangentialUnequal: ui.equations.dTangentialStringProperty,
+          companionTangentialEqual: ui.equations.dTangentialEqualStringProperty,
           duality: ui.equations.dualityStringProperty,
         },
         limitingCase: {

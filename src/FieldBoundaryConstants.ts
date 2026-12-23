@@ -50,6 +50,19 @@ export const MODEL_HALF_WIDTH = 5;
  */
 export const MODEL_HALF_HEIGHT = (MODEL_HALF_WIDTH * PLAY_AREA_HEIGHT) / PLAY_AREA_WIDTH;
 
+/** View pixels per model unit, equal in x and y (the transform is isotropic). */
+const PIXELS_PER_MODEL_UNIT = PLAY_AREA_WIDTH / (2 * MODEL_HALF_WIDTH);
+
+/** Room kept beside an arrow end for the drag knob and the sideways lane offset (px). */
+const VECTOR_FIT_MARGIN_X = 20;
+/** Room kept above or below an arrow end for its label (px). */
+const VECTOR_FIT_MARGIN_Y = 28;
+
+/** Farthest from the origin, in model x, that a field arrow is drawn. */
+export const VECTOR_FIT_HALF_WIDTH = MODEL_HALF_WIDTH - VECTOR_FIT_MARGIN_X / PIXELS_PER_MODEL_UNIT;
+/** Farthest from the interface, in model y, that a field arrow is drawn. */
+export const VECTOR_FIT_HALF_HEIGHT = MODEL_HALF_HEIGHT - VECTOR_FIT_MARGIN_Y / PIXELS_PER_MODEL_UNIT;
+
 /** Default primary-field magnitude (E₁ or H₁). */
 export const DEFAULT_FIELD_MAGNITUDE = 2.2;
 
@@ -87,6 +100,15 @@ export const LOG_SLIDER_DECADES = [1, 10, 100, 1000, 10000];
  * fires the transient callout naming what just happened.
  */
 export const LIMITING_CASE_RATIO = 20;
+
+/** Within this angle of an axis (rad), a field counts as almost parallel or almost normal to the interface. */
+export const LIMITING_CASE_ANGLE_TOLERANCE = (15 * Math.PI) / 180;
+
+/** The medium-2 field must turn at least this far from the medium-1 field (rad) to be said to swing. */
+export const LIMITING_CASE_MIN_SWING = (5 * Math.PI) / 180;
+
+/** Largest E₂ₙ / E₁ₙ (or H₂ₙ / H₁ₙ) that still counts as the normal component vanishing. */
+export const LIMITING_CASE_VANISHING_RATIO = 0.2;
 
 /** How long a limiting-case callout stays on screen (ms). */
 export const CALLOUT_DURATION_MS = 6000;
@@ -263,6 +285,7 @@ export const BOUNDARY_VECTORS_NODE_SETTINGS = {
   P2_LABEL_Y_OFFSET: 4, // px
   C2_LABEL_X_OFFSET: 12, // px
   C2_LABEL_Y_OFFSET: -4, // px
+  PRIMARY_BADGE_X_OFFSET: 4, // px
 
   /** Radius of the field-tip drag knob, and how far its touch and mouse areas reach past it, px. */
   KNOB_RADIUS: 10,
@@ -359,9 +382,9 @@ export const FLUX_TALLY_PANEL_SETTINGS = {
   /** Grid y spacing (px). */
   GRID_Y_SPACING: 3,
   /** Hint font size (px). */
-  HINT_FONT_SIZE: 10,
-  /** Hint max width (px). */
-  HINT_MAX_WIDTH: 200,
+  HINT_FONT_SIZE: 12,
+  /** Width at which the hint wraps (px). */
+  HINT_LINE_WRAP: 215,
   /** Constructor spacing (px). */
   CONSTRUCTOR_SPACING: 6,
 } as const;
@@ -408,7 +431,8 @@ export const INTERFACE_BACKGROUND_NODE_SETTINGS = {
 
 /** Settings for common/view/InterfaceScreenView.ts. */
 export const INTERFACE_SCREEN_VIEW_SETTINGS = {
-  UNITS_NOTE_MAX_WIDTH_OFFSET: 32, // px
+  /** Width at which the units note wraps; keeps it clear of the Reset All button (px). */
+  UNITS_NOTE_LINE_WRAP: 200,
 
   /** Inset of tags, readouts and panels from the play-area edges, px. */
   PLAY_AREA_INSET: 8,
@@ -427,7 +451,7 @@ export const INTERFACE_SCREEN_VIEW_SETTINGS = {
   /** Protractor scale (dimensionless). */
   PROTRACTOR_SCALE: 0.55,
   /** Units note font size (px). */
-  UNITS_NOTE_FONT_SIZE: 11,
+  UNITS_NOTE_FONT_SIZE: 12,
 } as const;
 
 /** Settings for common/view/LimitingCaseCalloutNode.ts. */
@@ -563,6 +587,8 @@ FieldBoundaryNamespace.register("FieldBoundaryConstants", {
   PLAY_AREA_HEIGHT,
   MODEL_HALF_WIDTH,
   MODEL_HALF_HEIGHT,
+  VECTOR_FIT_HALF_WIDTH,
+  VECTOR_FIT_HALF_HEIGHT,
   DEFAULT_FIELD_MAGNITUDE,
   FIELD_MAGNITUDE_RANGE,
   DEFAULT_FIELD_ANGLE,
@@ -571,6 +597,9 @@ FieldBoundaryNamespace.register("FieldBoundaryConstants", {
   MAGNETIC_PARAMETER_RANGE,
   LOG_SLIDER_DECADES,
   LIMITING_CASE_RATIO,
+  LIMITING_CASE_ANGLE_TOLERANCE,
+  LIMITING_CASE_MIN_SWING,
+  LIMITING_CASE_VANISHING_RATIO,
   CALLOUT_DURATION_MS,
   DEFAULT_EPS1,
   DEFAULT_EPS2,

@@ -23,6 +23,11 @@ export function angleFromNormal(field: Vector2): number {
   return Math.atan2(field.x, field.y);
 }
 
+/** True when two field components agree up to floating-point rounding, at any field strength. */
+export function nearlyEqual(a: number, b: number): boolean {
+  return Math.abs(a - b) <= 1e-9 + 1e-6 * Math.max(Math.abs(a), Math.abs(b));
+}
+
 export function clampAngle(angle: number): number {
   return Math.max(-MAX_FIELD_ANGLE, Math.min(MAX_FIELD_ANGLE, angle));
 }

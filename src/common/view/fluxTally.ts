@@ -6,6 +6,7 @@
  */
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { toFixed, type Vector2 } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { amperianCirculation, type InterfaceBoxTally, pillboxFlux } from "../model/interfaceFields.js";
 
 export type FluxTallyMode = "electric" | "magnetic";
@@ -29,6 +30,20 @@ export function createFluxTallyProperty(
       mode === "electric"
         ? pillboxFlux(field1, field2, freeSource, width, halfHeight)
         : amperianCirculation(field1, field2, freeSource, width, halfHeight),
+  );
+}
+
+/** The tally in words: total, enclosed source, and the size of the two cancelling side terms. */
+export function createFluxTallyDescriptionProperty(
+  tallyProperty: TReadOnlyProperty<InterfaceBoxTally>,
+  patternProperty: TReadOnlyProperty<string>,
+): TReadOnlyProperty<string> {
+  return new DerivedProperty([tallyProperty, patternProperty], (tally, pattern) =>
+    StringUtils.fillIn(pattern, {
+      total: formatTallyValue(tally.total),
+      enclosed: formatTallyValue(tally.enclosedFree),
+      sides: formatTallyValue(Math.abs(tally.right)),
+    }),
   );
 }
 

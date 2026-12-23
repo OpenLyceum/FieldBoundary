@@ -9,16 +9,21 @@
  * becomes a jump condition, so the strip swaps that term and the title to
  * reflect the sourced boundary condition instead of falsely claiming equality.
  *
+ * The other two terms usually differ across the interface, but not always (equal
+ * media, or normal incidence), so each follows the current fields between ≠ and =.
+ *
  * Term nodes are created once and re-shown, never rebuilt: recreating them on
  * every slider tick leaked Text nodes still holding string-Property listeners.
  */
 import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
+import type { Vector2 } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import FieldBoundaryColors from "../../FieldBoundaryColors.js";
 import { EQUATION_STRIP_NODE_SETTINGS } from "../../FieldBoundaryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import { nearlyEqual } from "../model/interfaceFields.js";
 
 export type EquationStripStrings = {
   /** Title when the free source is zero. */
@@ -31,11 +36,22 @@ export type EquationStripStrings = {
   conditionalTerm: TReadOnlyProperty<string>;
   /** The same term rewritten as a jump when the free source is nonzero. */
   conditionalJumpTerm: TReadOnlyProperty<string>;
-  /** The two always-discontinuous terms. */
-  discontinuousTerm1: TReadOnlyProperty<string>;
-  discontinuousTerm2: TReadOnlyProperty<string>;
+  /** Normal E / H, which nothing forces to be continuous: "≠", and "=" for when the values agree. */
+  primaryNormalUnequal: TReadOnlyProperty<string>;
+  primaryNormalEqual: TReadOnlyProperty<string>;
+  /** Tangential D / B, likewise. */
+  companionTangentialUnequal: TReadOnlyProperty<string>;
+  companionTangentialEqual: TReadOnlyProperty<string>;
   /** Cross-screen duality reminder. */
   duality: TReadOnlyProperty<string>;
+};
+
+/** The fields the strip compares across the interface. */
+export type EquationStripFields = {
+  primary1Property: TReadOnlyProperty<Vector2>;
+  primary2Property: TReadOnlyProperty<Vector2>;
+  companion1Property: TReadOnlyProperty<Vector2>;
+  companion2Property: TReadOnlyProperty<Vector2>;
 };
 
 export class EquationStripNode extends Node {
@@ -43,6 +59,7 @@ export class EquationStripNode extends Node {
     mode: "electric" | "magnetic",
     showComponentsProperty: Property<boolean>,
     freeSourceProperty: TReadOnlyProperty<number>,
+    fields: EquationStripFields,
     strings: EquationStripStrings,
   ) {
     super({ tagName: "div" });
@@ -72,15 +89,28 @@ export class EquationStripNode extends Node {
     const alwaysContinuous = term(strings.continuousTerm, true);
     const conditional = term(strings.conditionalTerm, true);
     const conditionalJump = term(strings.conditionalJumpTerm, false);
-    const discontinuous1 = term(strings.discontinuousTerm1, false);
-    const discontinuous2 = term(strings.discontinuousTerm2, false);
+    const primaryNormalStringProperty = new DerivedProperty(
+      [fields.primary1Property, fields.primary2Property, strings.primaryNormalEqual, strings.primaryNormalUnequal],
+      (p1, p2, equal, unequal) => (nearlyEqual(p1.y, p2.y) ? equal : unequal),
+    );
+    const companionTangentialStringProperty = new DerivedProperty(
+      [
+        fields.companion1Property,
+        fields.companion2Property,
+        strings.companionTangentialEqual,
+        strings.companionTangentialUnequal,
+      ],
+      (c1, c2, equal, unequal) => (nearlyEqual(c1.x, c2.x) ? equal : unequal),
+    );
+    const primaryNormal = term(primaryNormalStringProperty, false);
+    const companionTangential = term(companionTangentialStringProperty, false);
 
     // Electric leads with the tangential term, magnetic with the tangential H
     // term too — in both modes the conditional term is the one that moves.
     const orderedTerms = (conditionalNode: Node): Node[] =>
       mode === "electric"
-        ? [alwaysContinuous, conditionalNode, discontinuous1, discontinuous2]
-        : [conditionalNode, alwaysContinuous, discontinuous1, discontinuous2];
+        ? [alwaysContinuous, conditionalNode, primaryNormal, companionTangential]
+        : [conditionalNode, alwaysContinuous, primaryNormal, companionTangential];
 
     const row = new HBox({ spacing: EQUATION_STRIP_NODE_SETTINGS.ROW_SPACING, children: orderedTerms(conditional) });
 
@@ -121,16 +151,16 @@ export class EquationStripNode extends Node {
         strings.continuousTerm,
         strings.conditionalTerm,
         strings.conditionalJumpTerm,
-        strings.discontinuousTerm1,
-        strings.discontinuousTerm2,
+        primaryNormalStringProperty,
+        companionTangentialStringProperty,
         strings.duality,
         equationStrings.accessiblePatternStringProperty,
         equationStrings.termSeparatorStringProperty,
       ],
-      (titleString, sourced, continuous, conditionalTerm, jumpTerm, disc1, disc2, duality, pattern, separator) =>
+      (titleString, sourced, continuous, conditionalTerm, jumpTerm, normal, tangential, duality, pattern, separator) =>
         StringUtils.fillIn(pattern, {
           title: titleString,
-          terms: [continuous, sourced ? jumpTerm : conditionalTerm, disc1, disc2].join(separator),
+          terms: [continuous, sourced ? jumpTerm : conditionalTerm, normal, tangential].join(separator),
           duality: duality,
         }),
     );

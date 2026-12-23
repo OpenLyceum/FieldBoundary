@@ -125,8 +125,10 @@ export class MagneticScreenView extends InterfaceScreenView {
           continuousTerm: ui.equations.bNormalStringProperty,
           conditionalTerm: ui.equations.hTangentialStringProperty,
           conditionalJumpTerm: ui.equations.hTangentialJumpStringProperty,
-          discontinuousTerm1: ui.equations.hNormalStringProperty,
-          discontinuousTerm2: ui.equations.bTangentialStringProperty,
+          primaryNormalUnequal: ui.equations.hNormalStringProperty,
+          primaryNormalEqual: ui.equations.hNormalEqualStringProperty,
+          companionTangentialUnequal: ui.equations.bTangentialStringProperty,
+          companionTangentialEqual: ui.equations.bTangentialEqualStringProperty,
           duality: ui.equations.dualityStringProperty,
         },
         limitingCase: {
