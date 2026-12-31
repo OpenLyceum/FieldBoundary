@@ -25,7 +25,7 @@ export const SCREEN_VIEW_MARGIN = 20;
 /** Corner radius shared by control panels and dialogs. */
 export const PANEL_CORNER_RADIUS = 6;
 
-/** Horizontal gap between the play area and the right-hand control column. */
+/** Horizontal gap between the play area and the right-hand control column.  @internal Exported for unit tests; not part of the application API. */
 export const PLAY_AREA_RIGHT_GUTTER = 280;
 
 /** Vertical space reserved above the play area for the equation strip. */
